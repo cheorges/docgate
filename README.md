@@ -44,19 +44,6 @@ The guide lives in [`site/`](site) and is itself a VitePress site:
 GitHub may create the package as private on its first publish; then set it to public once under the
 package's *Package settings → Change visibility*, so servers can pull it without credentials.
 
-## Development
-
-```bash
-go vet ./... && go test -race -count=3 -timeout 240s ./...
-docker build -t docgate:smoke .
-scripts/smoke-test.sh docgate:smoke
-cd site && npm ci && npx vitepress dev
-scripts/overview/render.sh  # renders site/public/overview.gif from scripts/overview/overview.html
-```
-
-The smoke test starts the image with a fresh volume, uploads a site and checks the public part, the
-redirect of the private part to the login and the log.
-
 ## License
 
 MIT, see [LICENSE](LICENSE).
