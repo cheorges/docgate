@@ -22,27 +22,8 @@ not build anything and does not speak TLS: put a reverse proxy with HTTPS in fro
 
 ## Documentation
 
-The guide lives in [`site/`](site) and is itself a VitePress site:
-
-- [Getting started](site/guide/getting-started.md): the GitHub OAuth App, then
-  [`scripts/install.sh`](scripts/install.sh) sets up and starts docgate with
-  [`examples/compose.yaml`](examples/compose.yaml); [`examples/env.example`](examples/env.example) lists its
-  settings for a setup by hand.
-- [Configuration](site/guide/configuration.md): every setting, the addresses and the logs.
-- [Deploying with GitHub Actions](site/guide/github-actions.md): the workflow that publishes and removes
-  the docs of each branch. The workflow itself is [`examples/deploy-docs.yml`](examples/deploy-docs.yml).
-
-## Image
-
-`ghcr.io/cheorges/docgate` is built for `linux/amd64` and `linux/arm64`.
-
-| Tag | From |
-|---|---|
-| `latest` | every push to `main` |
-| `1.2.3`, `1.2` | the tag `v1.2.3` |
-
-GitHub may create the package as private on its first publish; then set it to public once under the
-package's *Package settings → Change visibility*, so servers can pull it without credentials.
+**[cheorges.github.io/docgate](https://cheorges.github.io/docgate/)**: getting started, configuration and
+deploying with GitHub Actions.
 
 ## License
 
