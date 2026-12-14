@@ -1,0 +1,37 @@
+import { defineConfig } from 'vitepress';
+
+export default defineConfig({
+  title: 'docgate',
+  description:
+    'Serves the VitePress docs of a repository per branch, with a public part and a private part behind a GitHub login.',
+  lang: 'en',
+  cleanUrls: true,
+  // The deploy workflow sets base on the command line, after this file is read, so the icon's
+  // address is built from the final base here.
+  transformHead: ({ siteConfig }) => [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${siteConfig.site.base}favicon.svg` }],
+  ],
+  themeConfig: {
+    logo: { src: '/logo.svg', alt: '' },
+    nav: [
+      { text: 'Getting started', link: '/guide/getting-started' },
+      { text: 'Configuration', link: '/guide/configuration' },
+      { text: 'GitHub Actions', link: '/guide/github-actions' },
+    ],
+    sidebar: [
+      {
+        text: 'Guide',
+        items: [
+          { text: 'Getting started', link: '/guide/getting-started' },
+          { text: 'Configuration', link: '/guide/configuration' },
+          { text: 'Deploying with GitHub Actions', link: '/guide/github-actions' },
+        ],
+      },
+    ],
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/cheorges/docgate', ariaLabel: 'docgate on GitHub' },
+    ],
+    footer: { message: 'MIT licensed' },
+    search: { provider: 'local' },
+  },
+});

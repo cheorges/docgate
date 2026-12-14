@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="docgate">
+  <rect x="4" y="4" width="56" height="56" rx="15" fill="#d93a2b"/>
+  <path fill="#ffffff" d="M10 17C22 21 42 21 54 17V23C42 27 22 27 10 23Z"/>
+  <rect x="30" y="25" width="4" height="6" fill="#ffffff"/>
+  <rect x="15" y="31" width="34" height="4.5" fill="#ffffff"/>
+  <path fill="#ffffff" d="M19 24H24.5L25.5 52H18Z M39.5 24H45L46 52H38.5Z"/>
+</svg>

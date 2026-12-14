@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>docgate overview</title>
+<!-- The animation behind site/public/overview.gif. Its state depends only on render(t), t in
+     seconds, so render.mjs can take one screenshot per frame. Open the file in a browser to watch
+     it play. -->
+<style>
+  @font-face {
+    font-family: 'Bricolage Grotesque';
+    font-weight: 800;
+    src: url('../../site/node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2') format('woff2');
+  }
+  :root {
+    --red: #d93a2b; --ink: #1c1917; --muted: #78716c; --line: #e7e5e4;
+    --panel: #f6f6f7; --green: #16a34a; --paper: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); }
+  body { font: 15px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; color: var(--ink); }
+  #stage { position: relative; width: 1200px; height: 640px; overflow: hidden; background: var(--paper); }
+
+  .panel { position: absolute; top: 40px; width: 330px; height: 300px; background: var(--panel);
+    border: 2px solid transparent; border-radius: 16px; padding: 20px 22px; }
+  .panel.active { border-color: var(--red); }
+  .panel h2 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .panel h3 { margin: 0 0 18px; font-size: 20px; font-weight: 700; }
+  #repo { left: 40px; } #actions { left: 435px; } #gate { left: 830px; }
+
+  .arrow { position: absolute; top: 182px; height: 2px; background: var(--line); }
+  #arrow1 { left: 374px; width: 57px; } #arrow2 { left: 769px; width: 57px; }
+  .arrow::after { content: ''; position: absolute; right: -2px; top: -5px; border: 6px solid transparent; border-left: 8px solid var(--line); border-right: 0; }
+  .packet { position: absolute; top: 170px; padding: 3px 9px; border-radius: 999px; background: var(--red); color: #fff;
+    font: 600 12px/18px ui-monospace, Menlo, monospace; white-space: nowrap; opacity: 0; }
+
+  .chip { display: inline-block; margin-top: 14px; padding: 6px 12px; border-radius: 8px; background: var(--ink); color: #fff;
+    font: 13px/1.3 ui-monospace, Menlo, monospace; opacity: 0; }
+  .branch-label { font: 600 13px ui-monospace, Menlo, monospace; fill: var(--red); }
+  .main-label { font: 600 13px ui-monospace, Menlo, monospace; fill: var(--muted); }
+
+  .step { display: flex; align-items: center; gap: 12px; height: 44px; font-size: 15px; color: var(--muted); }
+  .step.on { color: var(--ink); }
+  .step svg { flex: none; }
+  .step code { font: 13px ui-monospace, Menlo, monospace; color: var(--red); }
+
+  .gate-head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .gate-head span { font: 800 24px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em; }
+  .site { display: flex; justify-content: space-between; align-items: center; height: 46px; padding: 0 12px; margin-bottom: 8px;
+    border-radius: 10px; background: var(--paper); font: 14px ui-monospace, Menlo, monospace; }
+  .site small { color: var(--muted); font-size: 12px; }
+  #new-site { opacity: 0; }
+  .badge { margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--red); color: #fff; font: 600 11px/16px -apple-system, sans-serif; }
+
+  #browser { position: absolute; left: 40px; top: 378px; width: 1120px; height: 232px; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--paper); }
+  #browser.active { border-color: var(--red); }
+  .bar { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: #d6d3d1; }
+  .url { flex: 1; margin-left: 12px; height: 28px; padding: 0 12px; border-radius: 8px; background: var(--paper); font: 14px/28px ui-monospace, Menlo, monospace; }
+  .url .host { color: var(--muted); }
+  .caret { display: inline-block; width: 1px; height: 16px; margin-left: 1px; vertical-align: -3px; background: var(--ink); }
+  #page { display: flex; gap: 28px; padding: 22px 28px; opacity: 0; }
+  #page aside { width: 180px; }
+  #page aside i, #page main i { display: block; height: 10px; margin-bottom: 12px; border-radius: 5px; background: var(--line); }
+  #page main h1 { margin: 0 0 14px; font-size: 26px; }
+  .live { position: absolute; right: 24px; top: 70px; padding: 4px 10px; border-radius: 999px; background: #dcfce7; color: var(--green); font-weight: 600; font-size: 13px; opacity: 0; }
+  #fade { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <section class="panel" id="repo">
+    <h2>1 · Your repository</h2>
+    <h3>New branch</h3>
+    <svg width="286" height="130" viewBox="0 0 286 130">
+      <path d="M10 100H276" stroke="#a8a29e" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="30" cy="100" r="8" fill="#a8a29e"/><circle cx="90" cy="100" r="8" fill="#a8a29e"/><circle cx="150" cy="100" r="8" fill="#a8a29e"/>
+      <text x="200" y="125" class="main-label">main</text>
+      <path id="branch-line" d="M150 100C180 100 180 40 214 40H246" fill="none" stroke="#d93a2b" stroke-width="4" stroke-linecap="round"/>
+      <circle id="branch-dot" cx="246" cy="40" r="9" fill="#d93a2b"/>
+      <text id="branch-label" x="128" y="20" class="branch-label">feature/new-alarm</text>
+    </svg>
+    <div class="chip" id="push">$ git push</div>
+  </section>
+
+  <div class="arrow" id="arrow1"></div>
+  <div class="packet" id="packet1">push</div>
+
+  <section class="panel" id="actions">
+    <h2>2 · GitHub Actions</h2>
+    <h3>Docs workflow</h3>
+    <div class="step" id="s0"><svg width="22" height="22"></svg><span>Make the slug <code>feature-new-alarm</code></span></div>
+    <div class="step" id="s1"><svg width="22" height="22"></svg><span>Build public and private</span></div>
+    <div class="step" id="s2"><svg width="22" height="22"></svg><span>Upload to docgate</span></div>
+  </section>
+
+  <div class="arrow" id="arrow2"></div>
+  <div class="packet" id="packet2">site.tar.gz</div>
+
+  <section class="panel" id="gate">
+    <h2>3 · docgate</h2>
+    <div class="gate-head">
+      <svg width="34" height="34" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="15" fill="#d93a2b"/><path fill="#fff" d="M10 17C22 21 42 21 54 17V23C42 27 22 27 10 23Z"/><rect x="30" y="25" width="4" height="6" fill="#fff"/><rect x="15" y="31" width="34" height="4.5" fill="#fff"/><path fill="#fff" d="M19 24H24.5L25.5 52H18Z M39.5 24H45L46 52H38.5Z"/></svg>
+      <span>docgate</span>
+    </div>
+    <div class="site">main <small>/main/public/</small></div>
+    <div class="site">release-2-0 <small>/release-2-0/public/</small></div>
+    <div class="site" id="new-site"><span>feature-new-alarm<span class="badge">new</span></span><small>/feature-new-alarm/public/</small></div>
+  </section>
+
+  <section id="browser">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <div class="url"><span class="host">https://docs.example.org</span><span id="path"></span><span class="caret" id="caret"></span></div>
+    </div>
+    <div id="page">
+      <aside><i style="width:70%"></i><i style="width:90%"></i><i style="width:60%"></i><i style="width:80%"></i></aside>
+      <main><h1>New alarm</h1><i style="width:620px"></i><i style="width:560px"></i><i style="width:600px"></i><i style="width:420px"></i></main>
+    </div>
+    <div class="live" id="live">● live in seconds</div>
+  </section>
+  <div id="fade"></div>
+</div>
+
+<script>
+  const DURATION = 10;
+  const PATH = '/feature-new-alarm/public/';
+  const $ = (id) => document.getElementById(id);
+  const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+  const ease = (p) => 1 - Math.pow(1 - p, 3);
+
+  const branchLine = $('branch-line');
+  const branchLength = branchLine.getTotalLength();
+  branchLine.style.strokeDasharray = branchLength;
+
+  const ICON = {
+    wait: '<circle cx="11" cy="11" r="8" fill="none" stroke="#d6d3d1" stroke-width="2.5"/>',
+    run: (t) => `<g transform="rotate(${(t * 360) % 360} 11 11)"><circle cx="11" cy="11" r="8" fill="none" stroke="#e7e5e4" stroke-width="2.5"/><path d="M11 3a8 8 0 0 1 8 8" fill="none" stroke="#d93a2b" stroke-width="2.5" stroke-linecap="round"/></g>`,
+    done: '<circle cx="11" cy="11" r="10" fill="#16a34a"/><path d="M6.5 11.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  };
+
+  function moveAlong(el, arrow, p) {
+    const a = $(arrow);
+    const start = a.offsetLeft - 40, end = a.offsetLeft + a.offsetWidth - el.offsetWidth + 40;
+    el.style.left = `${start + (end - start) * ease(p)}px`;
+    el.style.opacity = p > 0 && p < 1 ? 1 : 0;
+  }
+
+  function render(t) {
+    // 1: the branch grows off main and is pushed
+    const grow = ease(seg(t, 0.8, 1.8));
+    branchLine.style.strokeDashoffset = branchLength * (1 - grow);
+    $('branch-dot').setAttribute('r', 9 * seg(t, 1.6, 1.9));
+    $('branch-label').style.opacity = seg(t, 1.4, 1.9);
+    $('push').style.opacity = seg(t, 1.9, 2.2);
+    $('repo').classList.toggle('active', t >= 0.8 && t < 2.8);
+    moveAlong($('packet1'), 'arrow1', seg(t, 2.3, 2.9));
+
+    // 2: the workflow runs its three steps
+    $('actions').classList.toggle('active', t >= 2.9 && t < 5.4);
+    for (let i = 0; i < 3; i++) {
+      const start = 3.0 + i * 0.8, end = start + 0.8;
+      const step = $(`s${i}`);
+      const state = t < start ? 'wait' : t < end ? 'run' : 'done';
+      step.querySelector('svg').innerHTML = state === 'run' ? ICON.run(t) : ICON[state];
+      step.classList.toggle('on', state !== 'wait');
+    }
+    moveAlong($('packet2'), 'arrow2', seg(t, 5.4, 6.0));
+
+    // 3: docgate takes the upload; the branch appears
+    $('gate').classList.toggle('active', t >= 6.0 && t < 6.9);
+    const arrive = ease(seg(t, 6.0, 6.5));
+    const site = $('new-site');
+    site.style.opacity = arrive;
+    site.style.transform = `translateY(${(1 - arrive) * 14}px)`;
+    site.style.boxShadow = `0 0 0 ${2 * seg(t, 6.0, 6.2) * (1 - seg(t, 8.5, 9.0))}px #d93a2b`;
+
+    // 4: the address of the branch serves the docs
+    $('browser').classList.toggle('active', t >= 6.9);
+    const typed = Math.round(PATH.length * seg(t, 6.9, 8.0));
+    $('path').textContent = PATH.slice(0, typed);
+    $('caret').style.opacity = t < 8.1 && Math.floor(t * 3) % 2 === 0 ? 1 : 0;
+    $('page').style.opacity = ease(seg(t, 8.1, 8.5));
+    $('live').style.opacity = seg(t, 8.4, 8.7);
+
+    // then everything fades out for the loop
+    $('fade').style.opacity = seg(t, 9.6, 10);
+  }
+
+  window.render = render;
+  window.DURATION = DURATION;
+  if (!navigator.webdriver) {
+    const t0 = performance.now();
+    const tick = () => { render(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(tick); };
+    tick();
+  }
+</script>
+</body>
+</html>

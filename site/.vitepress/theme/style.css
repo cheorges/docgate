@@ -1,0 +1,38 @@
+/* docgate's colours: the vermilion of its torii mark. Links use a darker shade so they keep
+   enough contrast on white. */
+:root {
+  --vp-c-brand-1: #b8301f;
+  --vp-c-brand-2: #d93a2b;
+  --vp-c-brand-3: #d93a2b;
+  --vp-c-brand-soft: rgba(217, 58, 43, 0.12);
+  --docgate-font-display: 'Bricolage Grotesque', var(--vp-font-family-base);
+}
+
+.dark {
+  --vp-c-brand-1: #ff7a6b;
+  --vp-c-brand-2: #ff5a47;
+  --vp-c-brand-3: #d93a2b;
+  --vp-c-brand-soft: rgba(255, 90, 71, 0.16);
+}
+
+/* The name is set in the typeface of the logo, in the nav bar and on the home page. */
+.VPNavBarTitle .title,
+.VPHero .name {
+  font-family: var(--docgate-font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.VPHero .name .clip {
+  background: none;
+  -webkit-text-fill-color: var(--vp-c-brand-2);
+  color: var(--vp-c-brand-2);
+}
+
+/* Tip boxes would take the vermilion and read like warnings; they stay neutral grey. */
+:root {
+  --vp-custom-block-tip-border: transparent;
+  --vp-custom-block-tip-text: var(--vp-c-text-1);
+  --vp-custom-block-tip-bg: var(--vp-c-default-soft);
+  --vp-custom-block-tip-code-bg: var(--vp-c-default-soft);
+}
