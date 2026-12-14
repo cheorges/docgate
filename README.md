@@ -10,6 +10,8 @@ docgate serves the VitePress documentation of one GitHub repository, one copy pe
 public part and a private part behind a GitHub login. GitHub Actions builds the docs and uploads them;
 a new version is live within seconds and switches over atomically.
 
+![A new branch is pushed, the GitHub Actions workflow builds and uploads its docs, docgate lists the branch, and its address shows the docs](site/public/overview.gif)
+
 ```
 https://docs.example.org/<branch>/public/    anyone
 https://docs.example.org/<branch>/private/   only the GitHub accounts you allow
