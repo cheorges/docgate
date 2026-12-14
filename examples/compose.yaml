@@ -1,0 +1,20 @@
+# docgate with Docker Compose. scripts/install.sh fetches this file, writes its .env and starts it.
+# To do it by hand: copy this file and env.example (as .env) into one folder on the server, fill
+# in .env and run: docker compose up -d
+#
+# docgate speaks plain HTTP, here on 127.0.0.1 port 8080 or DOCGATE_PORT from .env, so only the
+# server itself reaches it. Put a reverse proxy with HTTPS in front of it that forwards your
+# domain to that port. If the proxy runs in Docker, drop "ports" and put both containers on one
+# network instead.
+services:
+  docs:
+    image: ghcr.io/cheorges/docgate:latest
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:${DOCGATE_PORT:-8080}:8080"
+    volumes:
+      - docs-data:/data
+
+volumes:
+  docs-data:
