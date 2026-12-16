@@ -37,6 +37,8 @@ type Deps struct {
 	GitHub GitHubEndpoints
 	// Log receives operational messages; nil means slog.Default().
 	Log *slog.Logger
+	// Build is what /_info shows about this build.
+	Build BuildInfo
 }
 
 type server struct {
@@ -44,6 +46,7 @@ type server struct {
 	sites     *site.Store
 	log       *slog.Logger
 	tokenHash [sha256.Size]byte
+	build     BuildInfo
 }
 
 // New builds the complete docgate handler.
@@ -78,12 +81,13 @@ func newHandler(cfg config.Config, deps Deps) (http.Handler, []string, error) {
 	if err != nil {
 		return nil, nil, fmt.Errorf("open sites: %w", err)
 	}
-	s := &server{cfg: cfg, sites: sites, log: log, tokenHash: sha256.Sum256([]byte(cfg.DeployToken))}
+	s := &server{cfg: cfg, sites: sites, log: log, tokenHash: sha256.Sum256([]byte(cfg.DeployToken)), build: deps.Build}
 
 	r := &routes{mux: http.NewServeMux()}
 	r.handle("GET /_healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
+	r.handle("GET /_info", s.info)
 	r.handle("GET /{$}", s.redirectToDefault)
 	r.handle("PUT /_api/v1/sites/{slug}", s.requireToken(s.putSite))
 	r.handle("DELETE /_api/v1/sites/{slug}", s.requireToken(s.deleteSite))

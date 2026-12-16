@@ -29,6 +29,7 @@ main() {
 
     check "healthcheck command in the image" "0" "$(docker exec "$NAME" /docgate healthcheck >/dev/null 2>&1; echo $?)"
     check "runs as UID 65532" "65532:65532" "$(docker inspect -f '{{.Config.User}}' "$IMAGE")"
+    check "info page" "200" "$(status_of "$base_url/_info")"
 
     build_archive
     check "upload without token" "401" \

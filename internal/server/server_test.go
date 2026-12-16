@@ -47,6 +47,12 @@ type harness struct {
 
 func newHarness(t *testing.T, adjust ...func(*config.Config)) *harness {
 	t.Helper()
+	return newHarnessWithBuild(t, server.BuildInfo{}, adjust...)
+}
+
+// newHarnessWithBuild is newHarness for a server built with the given version information.
+func newHarnessWithBuild(t *testing.T, build server.BuildInfo, adjust ...func(*config.Config)) *harness {
+	t.Helper()
 
 	clock := &testClock{now: time.Date(2026, 12, 13, 12, 0, 0, 0, time.UTC)}
 
@@ -60,6 +66,7 @@ func newHarness(t *testing.T, adjust ...func(*config.Config)) *harness {
 		Log:    slog.New(slog.NewJSONHandler(logs, &slog.HandlerOptions{Level: slog.LevelDebug})),
 		Now:    clock.Now,
 		GitHub: server.GitHubEndpoints{WebURL: github.URL, APIURL: github.URL},
+		Build:  build,
 	})
 	if err != nil {
 		t.Fatalf("server.New: %v", err)

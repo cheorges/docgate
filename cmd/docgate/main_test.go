@@ -187,6 +187,7 @@ func TestStartRefusesOtherInvalidValues(t *testing.T) {
 type startupLine struct {
 	Msg            string `json:"msg"`
 	Addr           string `json:"addr"`
+	Version        string `json:"version"`
 	PublicURL      string `json:"public_url"`
 	CallbackURL    string `json:"oauth_callback_url"`
 	DefaultBranch  string `json:"default_branch"`
@@ -254,6 +255,7 @@ func TestStartWithDefaults(t *testing.T) {
 	want := startupLine{
 		Msg:            "docgate started",
 		Addr:           s.Addr,
+		Version:        "dev",
 		PublicURL:      "https://docs.example.org",
 		CallbackURL:    "https://docs.example.org/_auth/callback",
 		DefaultBranch:  "main",
@@ -294,6 +296,7 @@ func TestStartWithEverythingSet(t *testing.T) {
 	want := startupLine{
 		Msg:            "docgate started",
 		Addr:           s.Addr,
+		Version:        "dev",
 		PublicURL:      "https://docs.example.org",
 		CallbackURL:    "https://login.example.org/docs/callback",
 		DefaultBranch:  "develop",

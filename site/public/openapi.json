@@ -456,6 +456,24 @@
           }
         }
       }
+    },
+    "/_info": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "operationId": "info",
+        "summary": "Build information",
+        "description": "Version, commit, build date and links. Without build information: `dev`, no commit and no date.",
+        "responses": {
+          "200": {
+            "description": "HTML page.",
+            "content": {
+              "text/html": {}
+            }
+          }
+        }
+      }
     }
   },
   "components": {
