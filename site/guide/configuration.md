@@ -37,7 +37,7 @@ Sizes are in bytes.
 | `/_api/v1/sites/<slug>` | `PUT`: upload a branch, `DELETE`: remove it |
 | `/_healthz` | health check |
 
-Paths starting with `_` belong to docgate; slugs never start with `_`.
+Paths starting with `_` belong to docgate; slugs never start with `_`. Every endpoint with its answers: [API reference](./api).
 
 ## Logs
 

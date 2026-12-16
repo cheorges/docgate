@@ -56,12 +56,12 @@ func newAuth(s *server, deps Deps) *auth {
 	}
 }
 
-func (a *auth) routes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /_auth/login", a.login)
-	mux.HandleFunc("GET /_auth/callback", a.callback)
-	mux.HandleFunc("GET /_auth/logout", a.logout)
-	mux.HandleFunc("GET /{slug}/private", a.requireSession(a.s.redirectToArea(site.Private)))
-	mux.HandleFunc("GET /{slug}/private/{path...}", a.requireSession(a.servePrivate))
+func (a *auth) routes(r *routes) {
+	r.handle("GET /_auth/login", a.login)
+	r.handle("GET /_auth/callback", a.callback)
+	r.handle("GET /_auth/logout", a.logout)
+	r.handle("GET /{slug}/private", a.requireSession(a.s.redirectToArea(site.Private)))
+	r.handle("GET /{slug}/private/{path...}", a.requireSession(a.servePrivate))
 }
 
 // requireSession lets a request through only with a valid session of an account that is

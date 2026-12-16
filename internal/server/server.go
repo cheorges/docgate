@@ -48,6 +48,24 @@ type server struct {
 
 // New builds the complete docgate handler.
 func New(cfg config.Config, deps Deps) (http.Handler, error) {
+	h, _, err := newHandler(cfg, deps)
+	return h, err
+}
+
+// routes registers handlers on a ServeMux and remembers their patterns, so a test can
+// compare them with the API description.
+type routes struct {
+	mux      *http.ServeMux
+	patterns []string
+}
+
+func (r *routes) handle(pattern string, h http.HandlerFunc) {
+	r.mux.HandleFunc(pattern, h)
+	r.patterns = append(r.patterns, pattern)
+}
+
+// newHandler builds the handler and returns the patterns it serves.
+func newHandler(cfg config.Config, deps Deps) (http.Handler, []string, error) {
 	log := deps.Log
 	if log == nil {
 		log = slog.Default()
@@ -58,23 +76,23 @@ func New(cfg config.Config, deps Deps) (http.Handler, error) {
 		MaxSites:          cfg.MaxSites,
 	}, log)
 	if err != nil {
-		return nil, fmt.Errorf("open sites: %w", err)
+		return nil, nil, fmt.Errorf("open sites: %w", err)
 	}
 	s := &server{cfg: cfg, sites: sites, log: log, tokenHash: sha256.Sum256([]byte(cfg.DeployToken))}
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /_healthz", func(w http.ResponseWriter, _ *http.Request) {
+	r := &routes{mux: http.NewServeMux()}
+	r.handle("GET /_healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
-	mux.HandleFunc("GET /{$}", s.redirectToDefault)
-	mux.HandleFunc("PUT /_api/v1/sites/{slug}", s.requireToken(s.putSite))
-	mux.HandleFunc("DELETE /_api/v1/sites/{slug}", s.requireToken(s.deleteSite))
-	mux.HandleFunc("GET /_api/v1/sites", s.requireToken(s.listSites))
-	mux.HandleFunc("GET /{slug}/public", s.redirectToArea(site.Public))
-	mux.HandleFunc("GET /{slug}/public/{path...}", s.servePublic)
-	newAuth(s, deps).routes(mux)
-	mux.HandleFunc("GET /", notFound)
-	return logRequests(log, securityHeaders(rejectDotSegments(mux))), nil
+	r.handle("GET /{$}", s.redirectToDefault)
+	r.handle("PUT /_api/v1/sites/{slug}", s.requireToken(s.putSite))
+	r.handle("DELETE /_api/v1/sites/{slug}", s.requireToken(s.deleteSite))
+	r.handle("GET /_api/v1/sites", s.requireToken(s.listSites))
+	r.handle("GET /{slug}/public", s.redirectToArea(site.Public))
+	r.handle("GET /{slug}/public/{path...}", s.servePublic)
+	newAuth(s, deps).routes(r)
+	r.handle("GET /", notFound)
+	return logRequests(log, securityHeaders(rejectDotSegments(r.mux))), r.patterns, nil
 }
 
 // logRequests writes one line per request with method, path, status and duration. The query
