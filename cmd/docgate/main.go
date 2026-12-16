@@ -122,7 +122,7 @@ func logStarted(log *slog.Logger, cfg config.Config, addr string) {
 	)
 }
 
-// healthcheck asks the server next to it for /_healthz. It needs only LISTEN_ADDR, so it works
+// healthcheck asks the server next to it for /_health. It needs only LISTEN_ADDR, so it works
 // in the container's HEALTHCHECK without the rest of the configuration.
 func healthcheck(ctx context.Context, getenv func(string) string, log *slog.Logger) int {
 	addr := getenv("LISTEN_ADDR")
@@ -140,7 +140,7 @@ func healthcheck(ctx context.Context, getenv func(string) string, log *slog.Logg
 
 	ctx, cancel := context.WithTimeout(ctx, healthcheckTimeout)
 	defer cancel()
-	url := "http://" + net.JoinHostPort(host, port) + "/_healthz"
+	url := "http://" + net.JoinHostPort(host, port) + "/_health"
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		log.Error("healthcheck: build request", "error", err.Error())

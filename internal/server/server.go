@@ -84,7 +84,7 @@ func newHandler(cfg config.Config, deps Deps) (http.Handler, []string, error) {
 	s := &server{cfg: cfg, sites: sites, log: log, tokenHash: sha256.Sum256([]byte(cfg.DeployToken)), build: deps.Build}
 
 	r := &routes{mux: http.NewServeMux()}
-	r.handle("GET /_healthz", func(w http.ResponseWriter, _ *http.Request) {
+	r.handle("GET /_health", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
 	r.handle("GET /_info", s.info)
@@ -108,7 +108,7 @@ func logRequests(log *slog.Logger, next http.Handler) http.Handler {
 		rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 		next.ServeHTTP(rec, r)
 		level := slog.LevelInfo
-		if r.URL.Path == "/_healthz" {
+		if r.URL.Path == "/_health" {
 			level = slog.LevelDebug
 		}
 		log.Log(r.Context(), level, "request",

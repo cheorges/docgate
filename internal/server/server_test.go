@@ -143,12 +143,22 @@ func (h *harness) get(t *testing.T, path string) *http.Response {
 	return resp
 }
 
-func TestHealthz(t *testing.T) {
+func TestHealth(t *testing.T) {
+	h := newHarness(t)
+
+	resp := h.get(t, "/_health")
+
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d, want 200", resp.StatusCode)
+	}
+}
+
+func TestOldHealthPathIsGone(t *testing.T) {
 	h := newHarness(t)
 
 	resp := h.get(t, "/_healthz")
 
-	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("status = %d, want 200", resp.StatusCode)
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("status = %d, want 404", resp.StatusCode)
 	}
 }

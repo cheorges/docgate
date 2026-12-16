@@ -105,7 +105,7 @@ write_env() {
 wait_until_up() {
     local _
     for _ in $(seq 1 60); do
-        if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/_healthz" 2>/dev/null; then
+        if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/_health" 2>/dev/null; then
             return 0
         fi
         sleep 0.5

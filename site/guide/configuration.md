@@ -35,7 +35,7 @@ Sizes are in bytes.
 | `/_auth/login`, `/_auth/callback`, `/_auth/logout` | GitHub login |
 | `/_api/v1/sites` | `GET`: branches with the time of their last upload |
 | `/_api/v1/sites/<slug>` | `PUT`: upload a branch, `DELETE`: remove it |
-| `/_healthz` | health check |
+| `/_health` | health check |
 | `/_info` | version, commit and build date, links to the code and this guide |
 
 Paths starting with `_` belong to docgate; slugs never start with `_`. Every endpoint with its answers: [API reference](./api).
