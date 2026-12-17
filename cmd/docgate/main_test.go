@@ -187,6 +187,7 @@ func TestStartRefusesOtherInvalidValues(t *testing.T) {
 type startupLine struct {
 	Msg            string `json:"msg"`
 	Addr           string `json:"addr"`
+	Version        string `json:"version"`
 	PublicURL      string `json:"public_url"`
 	CallbackURL    string `json:"oauth_callback_url"`
 	DefaultBranch  string `json:"default_branch"`
@@ -254,6 +255,7 @@ func TestStartWithDefaults(t *testing.T) {
 	want := startupLine{
 		Msg:            "docgate started",
 		Addr:           s.Addr,
+		Version:        "dev",
 		PublicURL:      "https://docs.example.org",
 		CallbackURL:    "https://docs.example.org/_auth/callback",
 		DefaultBranch:  "main",
@@ -294,6 +296,7 @@ func TestStartWithEverythingSet(t *testing.T) {
 	want := startupLine{
 		Msg:            "docgate started",
 		Addr:           s.Addr,
+		Version:        "dev",
 		PublicURL:      "https://docs.example.org",
 		CallbackURL:    "https://login.example.org/docs/callback",
 		DefaultBranch:  "develop",
@@ -310,12 +313,12 @@ func TestStartWithEverythingSet(t *testing.T) {
 	}
 }
 
-func TestRunningServerAnswersHealthz(t *testing.T) {
+func TestRunningServerAnswersHealth(t *testing.T) {
 	s, _ := startServer(t, validEnv(t))
 
-	resp, err := http.Get("http://" + s.Addr + "/_healthz")
+	resp, err := http.Get("http://" + s.Addr + "/_health")
 	if err != nil {
-		t.Fatalf("GET /_healthz: %v", err)
+		t.Fatalf("GET /_health: %v", err)
 	}
 	resp.Body.Close()
 
@@ -326,7 +329,7 @@ func TestRunningServerAnswersHealthz(t *testing.T) {
 
 func TestHealthcheckCommand(t *testing.T) {
 	healthy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/_healthz" {
+		if r.URL.Path != "/_health" {
 			http.NotFound(w, r)
 		}
 	}))

@@ -76,7 +76,7 @@ func TestSecurityHeadersOnEveryAnswer(t *testing.T) {
 	h.upload(t, "main", vitepressBuild)
 
 	for _, path := range []string{
-		"/", "/main/public/", "/main/public/missing", "/main/private/", "/_healthz",
+		"/", "/main/public/", "/main/public/missing", "/main/private/", "/_health", "/_info",
 		"/_api/v1/sites", "/_auth/login?next=/", "/_auth/logout", "/nothing/here",
 	} {
 		t.Run(path, func(t *testing.T) {

@@ -58,7 +58,7 @@ start_container() {
     port=$(docker port "$NAME" 8080/tcp | head -n 1 | sed 's/.*://')
     base_url="http://127.0.0.1:$port"
     for _ in $(seq 1 50); do
-        if curl -fsS "$base_url/_healthz" >/dev/null 2>&1; then
+        if curl -fsS "$base_url/_health" >/dev/null 2>&1; then
             log "running $IMAGE at $base_url"
             return 0
         fi
@@ -67,7 +67,7 @@ start_container() {
         fi
         sleep 0.2
     done
-    fail "no answer on /_healthz after 10 seconds"
+    fail "no answer on /_health after 10 seconds"
 }
 
 # check <what> <want> <got>

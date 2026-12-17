@@ -8,8 +8,13 @@ WORKDIR /src
 COPY go.mod ./
 RUN go mod download
 COPY . .
+# Shown on /_info; the CI sets them, a local build keeps the defaults. Declared here, after
+# the module download, so a new commit does not invalidate the earlier layers.
+ARG VERSION=dev COMMIT= BUILD_DATE=
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
-    go build -trimpath -ldflags="-s -w" -o /out/docgate ./cmd/docgate \
+    go build -trimpath \
+      -ldflags="-s -w -X main.version=${VERSION} -X main.commit=${COMMIT} -X main.buildDate=${BUILD_DATE}" \
+      -o /out/docgate ./cmd/docgate \
  && mkdir -p /out/data
 
 # distroless has no shell and no package manager; nonroot runs as UID 65532.

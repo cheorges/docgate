@@ -1,0 +1,579 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "docgate",
+    "version": "0.1.0",
+    "summary": "Serves the VitePress docs of a repository per branch, with a public part and a private part behind a GitHub login.",
+    "description": "Paths starting with `_` belong to docgate; slugs never start with `_`. The deploy API needs the deploy token as a bearer token.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://docs.example.org",
+      "description": "Your docgate instance (PUBLIC_URL)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Deploy API"
+    },
+    {
+      "name": "Docs"
+    },
+    {
+      "name": "Login"
+    },
+    {
+      "name": "Operations"
+    }
+  ],
+  "paths": {
+    "/_api/v1/sites": {
+      "get": {
+        "tags": [
+          "Deploy API"
+        ],
+        "operationId": "listSites",
+        "summary": "List branches with docs",
+        "security": [
+          {
+            "deployToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The branches.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteList"
+                },
+                "example": {
+                  "sites": [
+                    {
+                      "slug": "main",
+                      "uploaded_at": "2026-12-15T09:12:44Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "description": "The data directory could not be read."
+          }
+        }
+      }
+    },
+    "/_api/v1/sites/{slug}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/slug"
+        }
+      ],
+      "put": {
+        "tags": [
+          "Deploy API"
+        ],
+        "operationId": "putSite",
+        "summary": "Upload the docs of a branch",
+        "description": "Replaces atomically: readers see the old or the new docs, never a mix. Limits: `MAX_UPLOAD_BYTES`, `MAX_EXTRACTED_BYTES`, `MAX_FILES`, `MAX_SITES`.",
+        "security": [
+          {
+            "deployToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/gzip": {
+              "schema": {
+                "type": "string",
+                "contentMediaType": "application/gzip",
+                "description": "tar.gz with only `public/` and `private/`, each a VitePress build."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created."
+          },
+          "200": {
+            "description": "Replaced."
+          },
+          "400": {
+            "description": "Invalid slug or archive; the body says what is wrong.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "413": {
+            "description": "The upload is larger than `MAX_UPLOAD_BYTES`."
+          },
+          "500": {
+            "description": "The upload could not be stored."
+          },
+          "507": {
+            "description": "`MAX_SITES`, `MAX_EXTRACTED_BYTES` or `MAX_FILES` would be exceeded."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Deploy API"
+        ],
+        "operationId": "deleteSite",
+        "summary": "Remove the docs of a branch",
+        "security": [
+          {
+            "deployToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "400": {
+            "description": "Invalid slug."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "The branch has no docs."
+          },
+          "500": {
+            "description": "The docs could not be removed."
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": [
+          "Docs"
+        ],
+        "operationId": "startPage",
+        "summary": "Start page",
+        "responses": {
+          "302": {
+            "description": "To `/<DEFAULT_BRANCH>/public/`.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{slug}/public": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/slug"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Docs"
+        ],
+        "operationId": "publicRoot",
+        "summary": "Public docs, without trailing slash",
+        "responses": {
+          "301": {
+            "description": "To `/{slug}/public/`.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/{slug}/public/{path}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/slug"
+        },
+        {
+          "$ref": "#/components/parameters/path"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Docs"
+        ],
+        "operationId": "publicDocs",
+        "summary": "Public docs of a branch",
+        "description": "Served like VitePress with `cleanUrls`. Hashed assets are cached for a year.",
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/html": {},
+              "*/*": {}
+            }
+          },
+          "301": {
+            "description": "Folder without trailing slash: to the address with one.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/{slug}/private": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/slug"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Docs"
+        ],
+        "operationId": "privateRoot",
+        "summary": "Private docs, without trailing slash",
+        "responses": {
+          "301": {
+            "description": "To `/{slug}/private/`.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/ToLogin"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/{slug}/private/{path}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/slug"
+        },
+        {
+          "$ref": "#/components/parameters/path"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Docs"
+        ],
+        "operationId": "privateDocs",
+        "summary": "Private docs of a branch",
+        "description": "For accounts in `ALLOWED_USERS`. Without a valid session the reader goes to the login, also for branches that do not exist.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/html": {},
+              "*/*": {}
+            }
+          },
+          "301": {
+            "description": "Folder without trailing slash: to the address with one.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/ToLogin"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/_auth/login": {
+      "get": {
+        "tags": [
+          "Login"
+        ],
+        "operationId": "login",
+        "summary": "Start the GitHub login",
+        "description": "Sends the browser to GitHub (OAuth with PKCE).",
+        "parameters": [
+          {
+            "name": "next",
+            "in": "query",
+            "required": false,
+            "description": "Address on this server to return to after the login. Anything else is replaced by `/`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "account",
+            "in": "query",
+            "required": false,
+            "description": "`select` asks GitHub for the account picker, to log in with another account.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "select"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "To GitHub.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "500": {
+            "description": "The login could not be started."
+          }
+        }
+      }
+    },
+    "/_auth/callback": {
+      "get": {
+        "tags": [
+          "Login"
+        ],
+        "operationId": "callback",
+        "summary": "Return from GitHub",
+        "description": "The OAuth App's callback URL (`OAUTH_CALLBACK_URL`).",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Logged in; to the address from `next`.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "400": {
+            "description": "Login not verified, expired or not confirmed by GitHub."
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "description": "The session could not be created."
+          },
+          "502": {
+            "description": "GitHub could not confirm the login."
+          }
+        }
+      }
+    },
+    "/_auth/logout": {
+      "get": {
+        "tags": [
+          "Login"
+        ],
+        "operationId": "logout",
+        "summary": "Log out",
+        "responses": {
+          "302": {
+            "description": "To `/`.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/_health": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "operationId": "health",
+        "summary": "Health check",
+        "description": "Checks only that the process answers. Used by the image's `HEALTHCHECK`.",
+        "responses": {
+          "200": {
+            "description": "Running. Empty body."
+          }
+        }
+      }
+    },
+    "/_info": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "operationId": "info",
+        "summary": "Build information",
+        "description": "Version, commit, build date and links. Without build information: `dev`, no commit and no date.",
+        "responses": {
+          "200": {
+            "description": "HTML page.",
+            "content": {
+              "text/html": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "deployToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "`DEPLOY_TOKEN` as `Authorization: Bearer <token>`."
+      },
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "docgate_session",
+        "description": "Set by the GitHub login. Readers get it in the browser; it is not meant for scripts."
+      }
+    },
+    "parameters": {
+      "slug": {
+        "name": "slug",
+        "in": "path",
+        "required": true,
+        "description": "Branch name: `a-z`, `0-9`, `-`.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+        },
+        "example": "main"
+      },
+      "path": {
+        "name": "path",
+        "in": "path",
+        "required": true,
+        "description": "Page or file; may contain `/`.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "guide/getting-started"
+      }
+    },
+    "headers": {
+      "Location": {
+        "description": "Where the redirect goes.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "The deploy token is missing or wrong."
+      },
+      "NotFound": {
+        "description": "Nothing at this address.",
+        "content": {
+          "text/html": {}
+        }
+      },
+      "ToLogin": {
+        "description": "No valid session: to `/_auth/login?next=<address>`.",
+        "headers": {
+          "Location": {
+            "$ref": "#/components/headers/Location"
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Account not in `ALLOWED_USERS`; the page shows its number.",
+        "content": {
+          "text/html": {}
+        }
+      }
+    },
+    "schemas": {
+      "SiteList": {
+        "type": "object",
+        "required": [
+          "sites"
+        ],
+        "properties": {
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "slug",
+                "uploaded_at"
+              ],
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "uploaded_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

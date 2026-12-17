@@ -54,9 +54,9 @@ func TestRequestsAreLoggedWithPathStatusAndDuration(t *testing.T) {
 func TestHealthchecksAreLoggedOnlyForDebugging(t *testing.T) {
 	h := newHarness(t)
 
-	h.get(t, "/_healthz")
+	h.get(t, "/_health")
 
-	wantFields(t, h.one(t, "request", "path", "/_healthz"), map[string]any{"level": "DEBUG"})
+	wantFields(t, h.one(t, "request", "path", "/_health"), map[string]any{"level": "DEBUG"})
 }
 
 func TestUploadsAndDeletesAreLogged(t *testing.T) {

@@ -26,6 +26,13 @@ const (
 	healthcheckTimeout = 3 * time.Second
 )
 
+// Set by the release build with -ldflags "-X main.version=... -X main.commit=... -X main.buildDate=...".
+var (
+	version   = "dev"
+	commit    string
+	buildDate string
+)
+
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -61,6 +68,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 		Now:    time.Now,
 		GitHub: server.GitHubEndpoints{WebURL: "https://github.com", APIURL: "https://api.github.com"},
 		Log:    log,
+		Build:  server.BuildInfo{Version: version, Commit: commit, Date: buildDate},
 	})
 	if err != nil {
 		return fmt.Errorf("build handler: %w", err)
@@ -100,6 +108,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 func logStarted(log *slog.Logger, cfg config.Config, addr string) {
 	log.Info("docgate started",
 		"addr", addr,
+		"version", version,
 		"public_url", cfg.PublicURL,
 		"oauth_callback_url", cfg.OAuthCallbackURL,
 		"default_branch", cfg.DefaultBranch,
@@ -113,7 +122,7 @@ func logStarted(log *slog.Logger, cfg config.Config, addr string) {
 	)
 }
 
-// healthcheck asks the server next to it for /_healthz. It needs only LISTEN_ADDR, so it works
+// healthcheck asks the server next to it for /_health. It needs only LISTEN_ADDR, so it works
 // in the container's HEALTHCHECK without the rest of the configuration.
 func healthcheck(ctx context.Context, getenv func(string) string, log *slog.Logger) int {
 	addr := getenv("LISTEN_ADDR")
@@ -131,7 +140,7 @@ func healthcheck(ctx context.Context, getenv func(string) string, log *slog.Logg
 
 	ctx, cancel := context.WithTimeout(ctx, healthcheckTimeout)
 	defer cancel()
-	url := "http://" + net.JoinHostPort(host, port) + "/_healthz"
+	url := "http://" + net.JoinHostPort(host, port) + "/_health"
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		log.Error("healthcheck: build request", "error", err.Error())

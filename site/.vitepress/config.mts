@@ -17,6 +17,7 @@ export default defineConfig({
       { text: 'Getting started', link: '/guide/getting-started' },
       { text: 'Configuration', link: '/guide/configuration' },
       { text: 'GitHub Actions', link: '/guide/github-actions' },
+      { text: 'API reference', link: '/guide/api' },
     ],
     sidebar: [
       {
@@ -25,6 +26,7 @@ export default defineConfig({
           { text: 'Getting started', link: '/guide/getting-started' },
           { text: 'Configuration', link: '/guide/configuration' },
           { text: 'Deploying with GitHub Actions', link: '/guide/github-actions' },
+          { text: 'API reference', link: '/guide/api' },
         ],
       },
     ],
