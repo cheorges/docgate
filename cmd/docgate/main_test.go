@@ -403,3 +403,40 @@ func TestHealthcheckReachesWildcardListenAddr(t *testing.T) {
 		})
 	}
 }
+
+func TestStartRefusesAnotherGitHubOutsideLocalhost(t *testing.T) {
+	for _, name := range []string{"GITHUB_URL", "GITHUB_API_URL"} {
+		t.Run(name, func(t *testing.T) {
+			env := validEnv(t)
+			env[name] = "http://localhost:8081"
+
+			code, out := runToCompletion(t, nil, env)
+
+			if code == 0 {
+				t.Fatalf("exit code 0, want non-zero")
+			}
+			if !strings.Contains(out, name) {
+				t.Errorf("output does not name %s:\n%s", name, out)
+			}
+		})
+	}
+}
+
+func TestLocalInstanceLogsInAtAnotherGitHub(t *testing.T) {
+	env := validEnv(t)
+	env["PUBLIC_URL"] = "http://localhost:8080"
+	env["GITHUB_URL"] = "http://localhost:8081"
+	env["GITHUB_API_URL"] = "http://localhost:8081"
+
+	s, _ := startServer(t, env)
+
+	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, err := client.Get("http://" + s.Addr + "/_auth/login?next=/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if got := resp.Header.Get("Location"); !strings.HasPrefix(got, "http://localhost:8081/login/oauth/authorize?") {
+		t.Errorf("login goes to %q, want the GitHub at localhost:8081", got)
+	}
+}

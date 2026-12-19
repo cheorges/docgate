@@ -66,7 +66,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, out io.
 func serve(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 	handler, err := server.New(cfg, server.Deps{
 		Now:    time.Now,
-		GitHub: server.GitHubEndpoints{WebURL: "https://github.com", APIURL: "https://api.github.com"},
+		GitHub: server.GitHubEndpoints{WebURL: cfg.GitHubURL, APIURL: cfg.GitHubAPIURL},
 		Log:    log,
 		Build:  server.BuildInfo{Version: version, Commit: commit, Date: buildDate},
 	})
@@ -111,6 +111,7 @@ func logStarted(log *slog.Logger, cfg config.Config, addr string) {
 		"version", version,
 		"public_url", cfg.PublicURL,
 		"oauth_callback_url", cfg.OAuthCallbackURL,
+		"github_url", cfg.GitHubURL,
 		"default_branch", cfg.DefaultBranch,
 		"data_dir", cfg.DataDir,
 		"allowed_users", len(cfg.AllowedUsers),

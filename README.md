@@ -17,6 +17,21 @@ not build anything and does not speak TLS: put a reverse proxy with HTTPS in fro
 
 ![A new branch is pushed, the GitHub Actions workflow builds and uploads its docs, docgate lists the branch, and its address shows the docs](site/public/overview.gif)
 
+## Try it locally
+
+The demo runs docgate on your computer with demo docs in English and German and a GitHub mock for the
+login. It needs Docker with Compose:
+
+```bash
+git clone https://github.com/cheorges/docgate && cd docgate
+demo/run-demo.sh            # docs built with VitePress 1
+demo/run-demo.sh start v2   # the same docs built with VitePress 2
+```
+
+Then open `http://localhost:8080/`. **Log in** in the nav leads to the private part: sign in as
+**demo-reader** to read it, **demo-visitor** is refused. `demo/run-demo.sh stop` removes containers, data and
+secrets again. More in the guide: [Try it locally](https://cheorges.github.io/docgate/guide/demo).
+
 ## MCP
 
 docgate also serves the docs to AI tools over the [Model Context Protocol](https://modelcontextprotocol.io), at
