@@ -23,6 +23,7 @@ needs a fix before it runs.
 | `LISTEN_ADDR` | no | `:8080` | Address inside the container |
 | `DATA_DIR` | no | `/data` | Where the docs are kept |
 | `MCP_CLIENTS` | no | Claude Code's client address | MCP clients that may sign in to read the private part, as the https addresses they identify with, comma separated. See [MCP](./mcp#sign-in-for-the-private-part) |
+| `GITHUB_URL`, `GITHUB_API_URL` | no | `https://github.com`, `https://api.github.com` | GitHub's login and API. Other addresses work when `PUBLIC_URL` is a `localhost` address, e.g. for the [local demo](./demo) |
 
 Sizes are in bytes.
 

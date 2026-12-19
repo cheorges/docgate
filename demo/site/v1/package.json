@@ -1,0 +1,17 @@
+{
+  "name": "docgate-demo-docs-v1",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev public",
+    "dev:private": "vitepress dev private",
+    "build": "vitepress build public && vitepress build private",
+    "preview": "vitepress preview public"
+  },
+  "devDependencies": {
+    "@fontsource/bricolage-grotesque": "5.3.2",
+    "vitepress": "1.6.4",
+    "vitepress-plugin-llms": "1.15.0"
+  }
+}

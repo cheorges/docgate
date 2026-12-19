@@ -29,6 +29,7 @@ export default defineConfig({
         text: 'Guide',
         items: [
           { text: 'Getting started', link: '/guide/getting-started' },
+          { text: 'Try it locally', link: '/guide/demo' },
           { text: 'Configuration', link: '/guide/configuration' },
           { text: 'Deploying with GitHub Actions', link: '/guide/github-actions' },
           { text: 'Docs for AI tools (MCP)', link: '/guide/mcp' },

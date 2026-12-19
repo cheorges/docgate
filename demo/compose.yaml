@@ -1,0 +1,47 @@
+# docgate's local demo. Start it with demo/run-demo.sh, which writes .env and runs the publisher.
+#
+# The GitHub mock shares the network of the docgate container, so the browser and docgate both
+# reach it at localhost:8081: the browser through the published port, docgate inside the
+# container.
+name: docgate-demo
+
+services:
+  docgate:
+    build: { context: .., target: docgate }
+    env_file: .env
+    environment:
+      PUBLIC_URL: http://localhost:8080
+      GITHUB_URL: http://localhost:8081
+      GITHUB_API_URL: http://localhost:8081
+      ALLOWED_USERS: "1001:demo-reader"
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - demo-data:/data
+
+  github-mock:
+    build: { context: .., target: github-mock }
+    env_file: .env
+    environment:
+      OAUTH_CALLBACK_URL: http://localhost:8080/_auth/callback
+    network_mode: service:docgate
+    depends_on: [docgate]
+
+  # Does what GitHub Actions does for a real project: "build" builds both parts of site/,
+  # "upload" sends them to docgate as the branch main. run-demo.sh runs both steps once.
+  publisher:
+    image: node:22-alpine
+    profiles: [publish]
+    env_file: .env
+    network_mode: service:docgate
+    volumes:
+      - ./site:/site:ro
+      - ./publish.mjs:/publish.mjs:ro
+      - demo-work:/work
+    command: node /publish.mjs build
+
+volumes:
+  demo-data:
+  # The publisher's build folder, kept between its build and upload steps.
+  demo-work:
