@@ -15,6 +15,9 @@ hero:
     - theme: alt
       text: Deploy with GitHub Actions
       link: /guide/github-actions
+    - theme: alt
+      text: Docs for AI tools
+      link: /guide/mcp
 
 features:
   - title: Review docs before you merge
@@ -23,6 +26,8 @@ features:
     details: Each branch has a public and a private part. The private part needs a GitHub login, and you decide who gets in.
   - title: Online seconds after a push
     details: Your repository builds the docs and sends them to docgate. Readers see the new version at once, never half of it.
+  - title: Ask your docs from Claude
+    details: A built-in MCP server lets Claude Code and other AI tools list, read and search the docs of any branch. The private part opens after the same GitHub login as in the browser.
   - title: Runs on your own server
     details: One Docker container next to your other services. It builds nothing; it stores and serves what your repository sends.
 ---
@@ -37,3 +42,5 @@ docgate serves the [VitePress](https://vitepress.dev) docs of one GitHub reposit
 2. docgate swaps the new version in at once.
 3. Public pages open directly. Private pages ask for a GitHub login first.
 4. Deleting the branch removes its docs.
+5. AI tools read the same docs as Markdown through docgate's [MCP server](./guide/mcp) at `/_mcp`: public pages
+   without sign-in, private pages after a GitHub sign-in.

@@ -61,6 +61,19 @@ curl -i http://127.0.0.1:8080/_health
 `200` means docgate runs. Until the first upload of `main`, the start page shows docgate's 404 page. Next:
 [Deploying with GitHub Actions](./github-actions).
 
+## Docs for AI tools
+
+The instance also serves its docs over MCP at `https://docs.example.org/_mcp`, for Claude Code and other AI tools:
+listing, reading and searching pages, the private part after a GitHub sign-in. Install the Claude Code plugin and
+give it that address:
+
+```bash
+claude plugin marketplace add cheorges/docgate
+claude plugin install docgate@docgate
+```
+
+The docs need Markdown copies of their pages for this; see [Docs for AI tools (MCP)](./mcp).
+
 ## Letting people in later
 
 Access depends on the GitHub account number, not the user name: renaming an account keeps access, taking over an
