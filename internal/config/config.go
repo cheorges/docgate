@@ -42,7 +42,17 @@ type Config struct {
 	DataDir            string
 	// MCPClients are the client ID URLs of the MCP clients that may ask for a sign-in.
 	MCPClients []string
+	// GitHubURL serves the OAuth login, GitHubAPIURL the REST API. Other addresses than
+	// GitHub's own are for a local stand-in, such as the demo's mock.
+	GitHubURL    string
+	GitHubAPIURL string
 }
+
+// GitHub's own addresses, the defaults of GitHubURL and GitHubAPIURL.
+const (
+	DefaultGitHubURL    = "https://github.com"
+	DefaultGitHubAPIURL = "https://api.github.com"
+)
 
 // ClaudeCodeClient is the client ID Claude Code signs in to MCP servers with.
 const ClaudeCodeClient = "https://claude.ai/oauth/claude-code-client-metadata"
@@ -73,6 +83,8 @@ func Load(getenv func(string) string) (Config, error) {
 		DataDir:            l.optional("DATA_DIR", "/data"),
 		MCPClients:         l.httpsURLs("MCP_CLIENTS", ClaudeCodeClient),
 	}
+	cfg.GitHubURL = l.gitHubURL("GITHUB_URL", DefaultGitHubURL, cfg.PublicURL)
+	cfg.GitHubAPIURL = l.gitHubURL("GITHUB_API_URL", DefaultGitHubAPIURL, cfg.PublicURL)
 	cfg.OAuthCallbackURL = l.absoluteURL("OAUTH_CALLBACK_URL", false)
 	if cfg.OAuthCallbackURL == "" && cfg.PublicURL != "" {
 		cfg.OAuthCallbackURL = cfg.PublicURL + "/_auth/callback"
@@ -146,6 +158,21 @@ func (l *loader) absoluteURL(name string, required bool) string {
 	if u.Scheme == "http" && !isLoopback(u.Hostname()) {
 		l.fail(name, "must use https (http works only for localhost); put a reverse proxy with HTTPS in front of docgate")
 		return ""
+	}
+	return v
+}
+
+// gitHubURL reads an address of GitHub. Another address than GitHub's own is accepted only
+// when docgate itself runs on localhost, so an installation cannot hand its logins to a
+// stand-in by mistake.
+func (l *loader) gitHubURL(name, fallback, publicURL string) string {
+	v := strings.TrimRight(l.absoluteURL(name, false), "/")
+	if v == "" || v == fallback {
+		return fallback
+	}
+	if u, err := url.Parse(publicURL); err != nil || !isLoopback(u.Hostname()) {
+		l.fail(name, "may differ from %s only when PUBLIC_URL is a localhost address", fallback)
+		return fallback
 	}
 	return v
 }
