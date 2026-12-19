@@ -52,13 +52,50 @@ sudo mkdir -p /srv/docs-data && sudo chown 65532:65532 /srv/docs-data
 ```
 :::
 
-## 3. Check it
+## 3. Put HTTPS in front
+
+docgate does not speak TLS. A reverse proxy on the same server takes HTTPS for your domain and forwards it to
+`127.0.0.1:8080`. HTTPS is required: the login cookie is marked secure, and over plain HTTP the browser drops it,
+so the login would end on the login page again. docgate therefore refuses to start with an `http://` address,
+except for `localhost` while you try it out.
+
+With [Caddy](https://caddyserver.com), which fetches the certificate itself, the whole `Caddyfile` is:
+
+```text
+docs.example.org {
+	reverse_proxy 127.0.0.1:8080
+}
+```
+
+With nginx, raise the upload limit: its default of 1 MB refuses every deploy with `413`. The value must be at
+least `MAX_UPLOAD_BYTES` (200 MB by default).
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name docs.example.org;
+    ssl_certificate     /etc/letsencrypt/live/docs.example.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/docs.example.org/privkey.pem;
+
+    client_max_body_size 200m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+    }
+}
+```
+
+If the proxy runs in Docker itself, drop `ports` from `compose.yaml`, put both containers on one network and
+forward to `docs:8080`.
+
+## 4. Check it
 
 ```bash
 curl -i http://127.0.0.1:8080/_health
 ```
 
-`200` means docgate runs. Until the first upload of `main`, the start page shows docgate's 404 page. Next:
+`200` means docgate runs. Open `https://docs.example.org/_info` to check the proxy. Until the first upload of `main`, the start page shows docgate's 404 page. Next:
 [Deploying with GitHub Actions](./github-actions).
 
 ## Letting people in later

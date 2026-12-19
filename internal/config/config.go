@@ -4,6 +4,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"regexp"
 	"strconv"
@@ -134,7 +135,21 @@ func (l *loader) absoluteURL(name string, required bool) string {
 		l.fail(name, "must be an absolute http or https URL")
 		return ""
 	}
+	// The session cookie is Secure: over plain HTTP a browser drops it, except on the machine
+	// itself, and the sign-in would end on the sign-in page again without an error.
+	if u.Scheme == "http" && !isLoopback(u.Hostname()) {
+		l.fail(name, "must use https (http works only for localhost); put a reverse proxy with HTTPS in front of docgate")
+		return ""
+	}
 	return v
+}
+
+func isLoopback(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }
 
 func (l *loader) users(name string) []User {

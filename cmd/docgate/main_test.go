@@ -158,7 +158,9 @@ func TestStartRefusesOtherInvalidValues(t *testing.T) {
 		value string
 	}{
 		{"PUBLIC_URL", "docs.example.org"},
+		{"PUBLIC_URL", "http://docs.example.org"},
 		{"OAUTH_CALLBACK_URL", "/_auth/callback"},
+		{"OAUTH_CALLBACK_URL", "http://docs.example.org/_auth/callback"},
 		{"DEFAULT_BRANCH", "feature/x"},
 		{"SESSION_TTL", "a week"},
 		{"MAX_UPLOAD_BYTES", "200MB"},
@@ -245,6 +247,22 @@ func startServer(t *testing.T, env map[string]string) (startupLine, *syncBuffer)
 		t.Fatalf("no startup line within 5s:\n%s", out.String())
 	}
 	return startupLine{}, nil
+}
+
+// The session cookie is Secure, which browsers accept over plain HTTP only on the machine itself.
+func TestStartAcceptsPlainHTTPOnLoopback(t *testing.T) {
+	for _, publicURL := range []string{"http://localhost:8080", "http://127.0.0.1:8080", "http://[::1]:8080"} {
+		t.Run(publicURL, func(t *testing.T) {
+			env := validEnv(t)
+			env["PUBLIC_URL"] = publicURL
+
+			s, _ := startServer(t, env)
+
+			if s.PublicURL != publicURL {
+				t.Errorf("public_url = %q, want %q", s.PublicURL, publicURL)
+			}
+		})
+	}
 }
 
 func TestStartWithDefaults(t *testing.T) {
