@@ -60,6 +60,7 @@ func (a *auth) routes(r *routes) {
 	r.handle("GET /_auth/login", a.login)
 	r.handle("GET /_auth/callback", a.callback)
 	r.handle("GET /_auth/logout", a.logout)
+	r.handle("GET /_auth/me", a.me)
 	r.handle("GET /{slug}/private", a.requireSession(a.s.redirectToArea(site.Private)))
 	r.handle("GET /{slug}/private/{path...}", a.requireSession(a.servePrivate))
 }
@@ -93,6 +94,25 @@ func (a *auth) session(r *http.Request) (session, bool) {
 		return session{}, false
 	}
 	return sess, true
+}
+
+// me tells a page of the private part who is logged in, for a user menu. Without a valid
+// session it answers 401 instead of sending to the login: the caller is a script on a page,
+// not a reader. docgate sends no CORS headers, so only its own pages can read the answer.
+func (a *auth) me(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	sess, ok := a.session(r)
+	if !ok {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	// GitHub serves the profile picture of every account at its number, without a token.
+	_ = json.NewEncoder(w).Encode(map[string]any{ // a failed write has no one left to tell
+		"id":         sess.ID,
+		"login":      sess.Login,
+		"avatar_url": fmt.Sprintf("https://avatars.githubusercontent.com/u/%d", sess.ID),
+	})
 }
 
 func (a *auth) servePrivate(w http.ResponseWriter, r *http.Request) {
