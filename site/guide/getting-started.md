@@ -58,7 +58,7 @@ sudo mkdir -p /srv/docs-data && sudo chown 65532:65532 /srv/docs-data
 curl -i http://127.0.0.1:8080/_health
 ```
 
-`200` means docgate runs. Until the first upload of `main`, the start page shows "Page not found". Next:
+`200` means docgate runs. Until the first upload of `main`, the start page shows docgate's 404 page. Next:
 [Deploying with GitHub Actions](./github-actions).
 
 ## Letting people in later
