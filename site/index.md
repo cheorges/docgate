@@ -40,5 +40,4 @@ docgate serves the [VitePress](https://vitepress.dev) docs of one GitHub reposit
 2. docgate swaps the new version in at once.
 3. Public pages open directly. Private pages ask for a GitHub login first.
 4. Deleting the branch removes its docs.
-5. AI tools read the same docs as Markdown through docgate's [MCP server](./guide/mcp) at `/_mcp`: public pages
-   right away, private pages after a GitHub sign-in.
+5. AI tools read the same docs as Markdown through docgate's [MCP server](./guide/mcp).

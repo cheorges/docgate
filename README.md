@@ -30,7 +30,14 @@ demo/run-demo.sh start v2   # the same docs built with VitePress 2
 
 Then open `http://localhost:8080/`. **Log in** in the nav leads to the private part: sign in as
 **demo-reader** to read it, **demo-visitor** is refused. `demo/run-demo.sh stop` removes containers, data and
-secrets again. More in the guide: [Try it locally](https://cheorges.github.io/docgate/guide/demo).
+secrets again.
+
+To try the MCP server with Claude Code, add the demo and run `/mcp`, pick `docgate-demo` and choose
+**Authenticate** for the private part:
+
+```bash
+claude mcp add --transport http docgate-demo http://localhost:8080/_mcp
+```
 
 ## MCP
 
