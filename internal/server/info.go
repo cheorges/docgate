@@ -21,20 +21,10 @@ var infoTemplate = template.Must(template.New("info").Parse(`<!DOCTYPE html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>docgate</title>
 <style>
-:root { color-scheme: light dark; --brand: #b8301f; --muted: #6b7280; --line: #e5e7eb; }
-@media (prefers-color-scheme: dark) { :root { --brand: #ff7a6b; --muted: #9ca3af; --line: #374151; } }
-body { font-family: system-ui, sans-serif; max-width: 36rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.5; }
-header { text-align: center; }
-header svg { width: 72px; height: 72px; }
-h1 { margin: .5rem 0 0; font-size: 2rem; }
-.tagline { margin: .25rem 0 2rem; color: var(--muted); }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.5rem; margin: 0; padding: 1rem 0;
+` + brandStyle + `dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.5rem; margin: 0; padding: 1rem 0;
      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 dt { color: var(--muted); }
 dd { margin: 0; font-variant-numeric: tabular-nums; }
-nav { margin-top: 2rem; text-align: center; }
-nav a { color: var(--brand); text-decoration: none; margin: 0 .6rem; font-weight: 500; }
-nav a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>

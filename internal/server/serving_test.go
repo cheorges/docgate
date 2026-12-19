@@ -102,7 +102,7 @@ func TestMissingPageShowsTheAreasOwn404(t *testing.T) {
 
 	tests := []struct {
 		path string
-		want string // the area's own 404.html; empty for docgate's plain page
+		want string // the area's own 404.html; empty for docgate's own page
 	}{
 		{"/main/public/missing", "docs 404"},
 		{"/main/public/deep/missing/page", "docs 404"},
@@ -232,4 +232,35 @@ func (h *harness) getWithHeader(t *testing.T, path, name, value string) *http.Re
 	}
 	t.Cleanup(func() { resp.Body.Close() })
 	return resp
+}
+
+func TestDocgatesOwn404PageShowsLogoNameAndInfoLink(t *testing.T) {
+	h := newHarness(t)
+
+	for _, path := range []string{"/nothing/here", "/unknown/public/", "/main/public/"} {
+		t.Run(path, func(t *testing.T) {
+			resp := h.get(t, path)
+			b := body(t, resp)
+
+			if resp.StatusCode != http.StatusNotFound {
+				t.Fatalf("status = %d, want 404", resp.StatusCode)
+			}
+			if cc := resp.Header.Get("Cache-Control"); cc != "private, no-store" {
+				t.Errorf("Cache-Control = %q, want private, no-store", cc)
+			}
+			wantIn(t, b, "<svg", "<h1>docgate</h1>", "404", "nothing behind it", `<a href="/_info">About docgate</a>`)
+		})
+	}
+}
+
+func TestDocgatesPagesAreLightOnly(t *testing.T) {
+	h := newHarness(t)
+
+	for _, path := range []string{"/nothing/here", "/_info"} {
+		t.Run(path, func(t *testing.T) {
+			b := body(t, h.get(t, path))
+			wantIn(t, b, "color-scheme: light;")
+			wantNotIn(t, b, "prefers-color-scheme", "light dark")
+		})
+	}
 }

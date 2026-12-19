@@ -184,12 +184,7 @@ func rejectDotSegments(next http.Handler) http.Handler {
 
 // notFound answers an address nothing is served at with docgate's own 404 page.
 func notFound(w http.ResponseWriter, _ *http.Request) {
-	renderPage(w, http.StatusNotFound, page{
-		Title:    "Page not found",
-		Text:     "There is no page at this address.",
-		Link:     "/",
-		LinkText: "Go to the start page",
-	})
+	renderNotFound(w)
 }
 
 func (s *server) redirectToDefault(w http.ResponseWriter, r *http.Request) {
