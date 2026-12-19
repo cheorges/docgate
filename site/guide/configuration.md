@@ -7,8 +7,8 @@ and logs every problem.
 
 | Variable | Required | Default | Meaning |
 |---|---|---|---|
-| `PUBLIC_URL` | yes | | Address of the installation, e.g. `https://docs.example.org` |
-| `OAUTH_CALLBACK_URL` | no | `PUBLIC_URL` + `/_auth/callback` | Callback address registered in the OAuth App |
+| `PUBLIC_URL` | yes | | Address of the installation, e.g. `https://docs.example.org`. Must be `https`; `http` only for `localhost` |
+| `OAUTH_CALLBACK_URL` | no | `PUBLIC_URL` + `/_auth/callback` | Callback address registered in the OAuth App. Same rule as `PUBLIC_URL` |
 | `GITHUB_CLIENT_ID` | yes | | Client ID of the OAuth App |
 | `GITHUB_CLIENT_SECRET` | yes | | Client secret of the OAuth App |
 | `ALLOWED_USERS` | yes | | GitHub accounts allowed into the private part, `<number>:<name>`, comma separated. Only the number counts; the name is optional |
