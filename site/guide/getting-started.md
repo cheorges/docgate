@@ -54,9 +54,8 @@ sudo mkdir -p /srv/docs-data && sudo chown 65532:65532 /srv/docs-data
 
 ## 3. Put HTTPS in front
 
-A reverse proxy on the same server takes HTTPS for your domain and forwards it to `127.0.0.1:8080`. docgate relies
-on HTTPS: its login cookie is marked secure, and browsers keep such cookies over HTTPS. So `PUBLIC_URL` is an
-`https://` address; `http://localhost` works while you try docgate out.
+A reverse proxy on the same server takes HTTPS for your domain and forwards it to `127.0.0.1:8080`. `PUBLIC_URL`
+is an `https://` address; `http://localhost` works for trying docgate out.
 
 With [Caddy](https://caddyserver.com), which fetches the certificate itself, the whole `Caddyfile` is:
 
@@ -99,21 +98,11 @@ curl -i http://127.0.0.1:8080/_health
 
 ## Docs for AI tools
 
-The instance also serves its docs over MCP at `https://docs.example.org/_mcp`, for Claude Code and other AI tools:
-listing, reading and searching pages, the private part after a GitHub sign-in. Install the Claude Code plugin and
-give it that address:
-
-```bash
-claude plugin marketplace add cheorges/docgate
-claude plugin install docgate@docgate
-```
-
-The docs need Markdown copies of their pages for this; see [Docs for AI tools (MCP)](./mcp).
+docgate also serves the docs to AI tools at `https://docs.example.org/_mcp`, see [Docs for AI tools (MCP)](./mcp).
 
 ## Letting people in later
 
-Access follows the GitHub account number: an account keeps its access when it is renamed, and a new owner of an
-old name starts without it. Find a number:
+docgate identifies people by their GitHub account number. Find a number:
 
 ```bash
 gh api users/<name> --jq .id

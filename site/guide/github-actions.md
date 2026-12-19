@@ -20,57 +20,8 @@ docs/
     └── index.md
 ```
 
-The workflow sets `base` for each part. Use `withBase()` for paths you write by hand, e.g. a favicon in `head`.
-
-### Docs in Markdown: best practices
-
-Each part is its own VitePress build. These settings make both work well in the browser and for docgate's
-[MCP server](./mcp), which reads a Markdown copy of every page.
-
-**Markdown copies with `vitepress-plugin-llms`.** Add the plugin to both configurations; every build then writes
-`llms.txt` and a `.md` copy of each page next to the HTML:
-
-```bash
-npm install --save-dev --save-exact vitepress-plugin-llms@1.15.0
-```
-
-```ts
-// public/.vitepress/config.mts and private/.vitepress/config.mts
-import { defineConfig } from 'vitepress';
-import llmstxt from 'vitepress-plugin-llms';
-
-export default defineConfig({
-  cleanUrls: true,
-  vite: { plugins: [llmstxt()] },
-  // ...
-});
-```
-
-**Clean addresses.** With `cleanUrls: true` pages have addresses like `/main/public/guide/setup`; docgate serves
-them as they are.
-
-**One page, one topic, one heading.** Start each page with a single `# ` heading that names its topic. The heading
-is the page title in `list_pages` and in search results, and search ranks words in headings higher. A
-`description` in the front matter goes into `llms.txt`.
-
-**Text for everyone, components for the browser.** Write content as Markdown text, so it appears in the browser and
-in the Markdown copy. Content that a Vue component renders at build time reaches AI tools through a plain-text
-version in `<llm-only>`; browser-only parts go into `<llm-exclude>`.
-
-**Private pages in the private folder.** Each part carries its own pages, search index and assets, so whatever
-lies in `private/` stays behind the GitHub login, in the browser and over MCP.
-
-**Links between the parts.** In `nav` or a hero action, link to the other part with a path relative to the base and
-`target: '_self'`, so the browser loads the other build:
-
-```ts
-nav: [{ text: 'Internal docs', link: '/../private/', target: '_self' }],
-```
-
-The path ends with `/`, and works for every branch and page depth. For logging out, put plain HTML into a page:
-`<a href="/_auth/logout" target="_self">Log out</a>`.
-
-**Paths you write by hand** use `withBase()`, e.g. a favicon in `head`.
+The workflow sets `base` for each part. For the build settings that suit docgate, see
+[Markdown best practices](./markdown).
 
 ## 1. Add the address and the token
 
@@ -80,8 +31,6 @@ In your repository:
 gh variable set DOCS_HOST_URL --body "https://docs.example.org"
 gh secret set DOCS_DEPLOY_TOKEN   # paste the DEPLOY_TOKEN of the installation
 ```
-
-Set `DOCS_HOST_URL` as a variable: as a secret, GitHub shows it as `***` in the log.
 
 ## 2. Add the workflow
 
@@ -114,9 +63,6 @@ On every push:
 4. writes the address of the docs into the run summary
 
 When a branch is deleted, it removes the branch's docs.
-
-The deploy token goes to the upload and delete jobs alone, which run docgate's own steps. Runs for the same branch
-go one after the other.
 
 ## Branches and slugs
 

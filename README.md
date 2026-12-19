@@ -22,25 +22,20 @@ repository builds the docs, docgate stores and serves them, and a reverse proxy 
 
 ## Docs for AI tools (MCP)
 
-docgate also serves the docs to AI tools over the [Model Context Protocol](https://modelcontextprotocol.io), at
-`https://docs.example.org/_mcp`. Claude Code and other MCP clients can list, read and search the pages of any
-branch: the public part right away, the private part after the same GitHub login as in the browser.
-
-This repository is also a Claude Code plugin marketplace. The `docgate` plugin connects Claude Code to a docgate
-instance and brings a skill that has Claude look things up in your docs before it guesses:
+docgate serves the docs to AI tools over the [Model Context Protocol](https://modelcontextprotocol.io) at `/_mcp`:
+Claude Code and other MCP clients list, read and search the pages of any branch, the private part after a GitHub
+sign-in. This repository is also a Claude Code plugin marketplace; the `docgate` plugin connects Claude Code to an
+instance:
 
 ```bash
 claude plugin marketplace add cheorges/docgate
 claude plugin install docgate@docgate
 ```
 
-Claude Code then asks for the instance's MCP address, shown on its `/_info` page. More instances:
-`claude mcp add --transport http <name> https://<instance>/_mcp`.
-
 ## Documentation
 
-**[cheorges.github.io/docgate](https://cheorges.github.io/docgate/)**: getting started, configuration and
-deploying with GitHub Actions, and docs for AI tools (MCP).
+**[cheorges.github.io/docgate](https://cheorges.github.io/docgate/)**: getting started, configuration,
+deploying with GitHub Actions, docs for AI tools (MCP) and Markdown best practices.
 
 ## License
 

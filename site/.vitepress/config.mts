@@ -21,6 +21,7 @@ export default defineConfig({
       { text: 'Configuration', link: '/guide/configuration' },
       { text: 'GitHub Actions', link: '/guide/github-actions' },
       { text: 'MCP', link: '/guide/mcp' },
+      { text: 'Markdown', link: '/guide/markdown' },
       { text: 'API reference', link: '/guide/api' },
     ],
     sidebar: [
@@ -31,6 +32,7 @@ export default defineConfig({
           { text: 'Configuration', link: '/guide/configuration' },
           { text: 'Deploying with GitHub Actions', link: '/guide/github-actions' },
           { text: 'Docs for AI tools (MCP)', link: '/guide/mcp' },
+          { text: 'Markdown best practices', link: '/guide/markdown' },
           { text: 'API reference', link: '/guide/api' },
         ],
       },
