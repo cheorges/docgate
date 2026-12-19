@@ -41,6 +41,7 @@ dd { margin: 0; font-variant-numeric: tabular-nums; }
 {{- if .Date}}
 <dt>Built</dt><dd>{{.Date}}</dd>
 {{- end}}
+<dt>MCP</dt><dd><code>{{.MCP}}</code></dd>
 </dl>
 <nav>
 <a href="https://github.com/cheorges/docgate">GitHub</a> &middot;
@@ -56,13 +57,14 @@ const shortCommit = 7
 // info answers /_info with the build's version and links to the code and the guide.
 func (s *server) info(w http.ResponseWriter, _ *http.Request) {
 	data := struct {
-		Logo                  template.HTML
-		Version, Commit, Date string
+		Logo                       template.HTML
+		Version, Commit, Date, MCP string
 	}{
 		Logo:    template.HTML(logoSVG), // embedded at build time, not user input
 		Version: s.build.Version,
 		Commit:  s.build.Commit,
 		Date:    s.build.Date,
+		MCP:     s.cfg.PublicURL + "/_mcp",
 	}
 	if data.Version == "" {
 		data.Version = "dev"

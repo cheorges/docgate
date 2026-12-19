@@ -36,7 +36,8 @@ Sizes are in bytes.
 | `/_api/v1/sites` | `GET`: branches with the time of their last upload |
 | `/_api/v1/sites/<slug>` | `PUT`: upload a branch, `DELETE`: remove it |
 | `/_health` | health check |
-| `/_info` | version, commit and build date, links to the code and this guide |
+| `/_info` | version, commit, build date and MCP address, links to the code and this guide |
+| `/_mcp` | the docs for AI tools, see [MCP](./mcp) |
 
 Paths starting with `_` belong to docgate; slugs never start with `_`. Every endpoint with its answers: [API reference](./api).
 

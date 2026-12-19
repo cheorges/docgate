@@ -95,6 +95,7 @@ func newHandler(cfg config.Config, deps Deps) (http.Handler, []string, error) {
 	r.handle("GET /{slug}/public", s.redirectToArea(site.Public))
 	r.handle("GET /{slug}/public/{path...}", s.servePublic)
 	newAuth(s, deps).routes(r)
+	s.mcpRoutes(r)
 	r.handle("GET /", notFound)
 	return logRequests(log, securityHeaders(rejectDotSegments(r.mux))), r.patterns, nil
 }

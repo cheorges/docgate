@@ -27,6 +27,10 @@
       "name": "Login"
     },
     {
+      "name": "MCP",
+      "description": "Model Context Protocol for AI tools such as Claude Code: JSON-RPC messages by POST, protocol version 2025-11-25 (Streamable HTTP, without sessions or streams). Tools: list_pages, read_page, search_docs. They read the Markdown copies that vitepress-plugin-llms writes next to each page."
+    },
+    {
       "name": "Operations"
     }
   ],
@@ -471,6 +475,65 @@
             "content": {
               "text/html": {}
             }
+          }
+        }
+      }
+    },
+    "/_mcp": {
+      "post": {
+        "tags": [
+          "MCP"
+        ],
+        "operationId": "mcp",
+        "summary": "MCP request",
+        "description": "One JSON-RPC request or notification. Answers `initialize`, `ping`, `tools/list` and `tools/call`; other methods, such as `server/discover` of newer protocol versions, get the JSON-RPC error -32601. Without sign-in the tools read the public area only. A request with an `Origin` header other than the instance's address is refused.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "202": {
+            "description": "Notification accepted, no body."
+          },
+          "403": {
+            "description": "Origin not allowed."
+          },
+          "413": {
+            "description": "Request larger than 1 MB."
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "MCP"
+        ],
+        "operationId": "mcpGet",
+        "summary": "Not supported",
+        "description": "This server sends no event stream.",
+        "responses": {
+          "405": {
+            "description": "Use POST."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MCP"
+        ],
+        "operationId": "mcpDelete",
+        "summary": "Not supported",
+        "description": "There are no sessions to end.",
+        "responses": {
+          "405": {
+            "description": "Use POST."
           }
         }
       }

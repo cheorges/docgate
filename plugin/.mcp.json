@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "docgate": { "type": "http", "url": "${user_config.host}" }
+  }
+}

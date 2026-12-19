@@ -18,9 +18,16 @@ build_archive() {
     printf 'console.log(1)' >"$site/public/assets/app.Ab12Cd34.js"
     printf 'smoke private' >"$site/private/index.html"
     printf 'secret script' >"$site/private/assets/app.Ef56Gh78.js"
+    printf '# Smoke\n\nsmoke markdown for MCP\n' >"$site/public/smoke.md"
+    printf '# Secret\n\nsecret markdown for MCP\n' >"$site/private/secret.md"
     # macOS tar adds AppleDouble entries (._*) for extended attributes unless told not to;
     # docgate rejects them as files outside public/ and private/.
     COPYFILE_DISABLE=1 tar -czf "$work_dir/site.tar.gz" -C "$site" .
+}
+
+# mcp posts one JSON-RPC message to the MCP endpoint and prints the answer.
+mcp() {
+    curl -fsS -H 'Content-Type: application/json' --data "$1" "$base_url/_mcp"
 }
 
 main() {
@@ -52,6 +59,15 @@ main() {
             fail "private $path: body shows private content"
         fi
     done
+
+    check "MCP initialize" '"protocolVersion":"2025-11-25"' \
+        "$(mcp '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25"}}' | grep -o '"protocolVersion":"[^"]*"')"
+    local found
+    found=$(mcp '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_docs","arguments":{"query":"markdown","area":"all"}}}')
+    check "MCP search finds the public page" "public/smoke" "$(grep -o 'public/smoke' <<<"$found" | head -n 1)"
+    if grep -q 'secret markdown' <<<"$found"; then
+        fail "MCP search without sign-in shows private content"
+    fi
 
     check "login sends to GitHub" "https://github.com/login/oauth/authorize" \
         "$(header_of Location "$base_url/_auth/login?next=/main/private/" | sed 's/?.*//')"
