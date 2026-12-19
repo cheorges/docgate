@@ -44,3 +44,20 @@ export default defineConfig({
   ```
 
 - Log out with plain HTML in a page: `<a href="/_auth/logout" target="_self">Log out</a>`.
+
+## User menu in the private part
+
+[`/_auth/me`](./api#get-auth-me) tells a page who is logged in. This component puts the GitHub profile
+picture at the right end of the navigation bar; a click opens a menu with picture, name and a link to log out. Put
+both files into `private/.vitepress/theme/`. Without docgate behind the page, in `vitepress dev` or in the public
+part, the menu stays hidden.
+
+::: code-group
+
+<<< @/../examples/user-menu/UserMenu.vue
+
+<<< @/../examples/user-menu/index.ts
+
+:::
+
+The picture comes from GitHub's servers, so GitHub learns the reader's address when the menu loads.
