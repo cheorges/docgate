@@ -40,6 +40,13 @@ ask() {
     printf -v "$var" '%s' "$value"
 }
 
+# public_url_ok <url> holds what docgate accepts: https, or http on the machine itself. The login
+# cookie is secure, so over plain HTTP elsewhere the browser drops it.
+public_url_ok() {
+    local https='^https://[^/]+' loopback='^http://(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?(/|$)'
+    [[ $1 =~ $https || $1 =~ $loopback ]]
+}
+
 random_secret() {
     if command -v openssl >/dev/null; then
         openssl rand -hex 32
@@ -79,8 +86,14 @@ allowed_users() {
 
 write_env() {
     log "the OAuth App is the one you created at https://github.com/settings/applications/new"
-    ask PUBLIC_URL "Address of the docs, e.g. https://docs.example.org"
-    PUBLIC_URL=${PUBLIC_URL%/}
+    while :; do
+        ask PUBLIC_URL "Address of the docs, e.g. https://docs.example.org"
+        PUBLIC_URL=${PUBLIC_URL%/}
+        public_url_ok "$PUBLIC_URL" && break
+        log "PUBLIC_URL '$PUBLIC_URL' must start with https:// (http:// only for localhost);"
+        log "docgate expects a reverse proxy with HTTPS in front of it"
+        PUBLIC_URL=
+    done
     log "its callback URL must be $PUBLIC_URL/_auth/callback"
     ask GITHUB_CLIENT_ID "Client ID of the OAuth App"
     ask GITHUB_CLIENT_SECRET "Client secret of the OAuth App" secret
