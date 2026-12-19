@@ -15,10 +15,20 @@ RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
     go build -trimpath \
       -ldflags="-s -w -X main.version=${VERSION} -X main.commit=${COMMIT} -X main.buildDate=${BUILD_DATE}" \
       -o /out/docgate ./cmd/docgate \
+ && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" \
+      -o /out/github-mock ./cmd/github-mock \
  && mkdir -p /out/data
 
+# The GitHub mock of the local demo (demo/compose.yaml builds this target). The last stage
+# below stays the default target: the docgate image.
+FROM gcr.io/distroless/static-debian12:nonroot AS github-mock
+COPY --from=build /out/github-mock /github-mock
+USER 65532:65532
+EXPOSE 8081
+ENTRYPOINT ["/github-mock"]
+
 # distroless has no shell and no package manager; nonroot runs as UID 65532.
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/static-debian12:nonroot AS docgate
 COPY --from=build /out/docgate /docgate
 # The data directory must belong to the user the program runs as, also in a fresh volume.
 COPY --from=build --chown=65532:65532 /out/data /data

@@ -17,6 +17,17 @@ not build anything and does not speak TLS: put a reverse proxy with HTTPS in fro
 
 ![A new branch is pushed, the GitHub Actions workflow builds and uploads its docs, docgate lists the branch, and its address shows the docs](site/public/overview.gif)
 
+## Try it locally
+
+With Docker, run docgate on your computer with template docs and a GitHub mock for the login:
+
+```bash
+git clone https://github.com/cheorges/docgate && cd docgate
+demo/run-demo.sh
+```
+
+`demo/run-demo.sh stop` removes it again.
+
 ## MCP
 
 docgate also serves the docs to AI tools over the [Model Context Protocol](https://modelcontextprotocol.io), at
