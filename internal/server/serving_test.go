@@ -248,7 +248,7 @@ func TestDocgatesOwn404PageShowsLogoNameAndInfoLink(t *testing.T) {
 			if cc := resp.Header.Get("Cache-Control"); cc != "private, no-store" {
 				t.Errorf("Cache-Control = %q, want private, no-store", cc)
 			}
-			wantIn(t, b, "<svg", "<h1>docgate</h1>", "404", "nothing behind it", `<a href="/_info">About docgate</a>`)
+			wantIn(t, b, "<svg", "<h1>docgate</h1>", "Docs for every branch, open to all or only to your team.", "404", "nothing behind it", `<a href="/_info">About docgate</a>`)
 		})
 	}
 }

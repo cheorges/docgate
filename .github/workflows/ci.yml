@@ -1,7 +1,7 @@
 name: CI
 
 # Every push runs the tests and builds and smoke-tests the image. Pushes to main publish it as
-# latest, version tags such as v1.2.3 as 1.2.3 and 1.2.
+# latest, version tags such as v1.2.3 as 1.2.3, 1.2 and 1.
 on:
   push:
     branches: ["**"]
@@ -91,6 +91,7 @@ jobs:
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
       - if: env.PUBLISH == 'true'
         uses: docker/login-action@v3

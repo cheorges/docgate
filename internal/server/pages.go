@@ -48,7 +48,7 @@ var notFoundTemplate = template.Must(template.New("notFound").Parse(`<!DOCTYPE h
 <header>
 {{.Logo}}
 <h1>docgate</h1>
-<p class="tagline">Serves a repository's VitePress docs per branch</p>
+<p class="tagline">Docs for every branch, open to all or only to your team.</p>
 </header>
 <main>
 <p class="code">404</p>

@@ -20,31 +20,8 @@ docs/
     └── index.md
 ```
 
-Do not set `base`; the workflow sets it. Use `withBase()` for paths you write by hand, e.g. a favicon in `head`.
-
-### Markdown for AI tools
-
-docgate's [MCP server](./mcp) reads Markdown, not HTML. Add `vitepress-plugin-llms` to both configurations, so every
-build writes `llms.txt` and a `.md` copy of each page next to the HTML:
-
-```bash
-npm install --save-dev --save-exact vitepress-plugin-llms@1.15.0
-```
-
-```ts
-// public/.vitepress/config.mts and private/.vitepress/config.mts
-import { defineConfig } from 'vitepress';
-import llmstxt from 'vitepress-plugin-llms';
-
-export default defineConfig({
-  vite: { plugins: [llmstxt()] },
-  // ...
-});
-```
-
-Without the plugin the docs still work in the browser; the MCP tools then answer that the branch has no Markdown.
-Content that a Vue component renders at build time is missing from the Markdown; wrap a plain-text version in
-`<llm-only>` if AI tools need it.
+The workflow sets `base` for each part. For the build settings that suit docgate, see
+[Markdown best practices](./markdown).
 
 ## 1. Add the address and the token
 
@@ -54,8 +31,6 @@ In your repository:
 gh variable set DOCS_HOST_URL --body "https://docs.example.org"
 gh secret set DOCS_DEPLOY_TOKEN   # paste the DEPLOY_TOKEN of the installation
 ```
-
-Set `DOCS_HOST_URL` as a variable: as a secret, GitHub shows it as `***` in the log.
 
 ## 2. Add the workflow
 
@@ -73,8 +48,8 @@ Adjust the settings under `env` at its top:
 | Setting | Default | Meaning |
 |---|---|---|
 | `DOCS_DIR` | `docs` | folder with `package.json` and `package-lock.json` |
-| `PUBLIC_SRC` | `public` | folder of the public part inside `DOCS_DIR`; empty if there is none |
-| `PRIVATE_SRC` | `private` | folder of the private part inside `DOCS_DIR`; empty if there is none |
+| `PUBLIC_SRC` | `public` | folder of the public part inside `DOCS_DIR`; empty for docs with a private part alone |
+| `PRIVATE_SRC` | `private` | folder of the private part inside `DOCS_DIR`; empty for docs with a public part alone |
 
 Commit it on the default branch; GitHub runs it from there when a branch is deleted. The next push publishes.
 
@@ -87,15 +62,12 @@ On every push:
 3. uploads both parts to docgate, in a separate job
 4. writes the address of the docs into the run summary
 
-When a branch is deleted, it removes the branch's docs; a branch that was never published is skipped.
-
-Only the upload and delete jobs get the deploy token, and they run no code from your repository or its
-dependencies. Runs for the same branch never overlap.
+When a branch is deleted, it removes the branch's docs.
 
 ## Branches and slugs
 
-The slug is the branch name in lower case, every character other than `a-z` and `0-9` turned into `-`, no `-`
-twice in a row or at either end, at most 63 characters.
+The slug is the branch name in lower case, with every run of characters other than `a-z` and `0-9` turned into a
+single `-`, trimmed at both ends, at most 63 characters.
 
 | Branch | Address |
 |---|---|

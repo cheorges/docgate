@@ -81,7 +81,7 @@ jobs:
           fi
           cd "$DOCS_DIR"
           # For docgate's MCP tools, both configurations load vitepress-plugin-llms, which writes a
-          # Markdown copy of every page; see the guide, "Markdown for AI tools".
+          # Markdown copy of every page; see the guide, "Markdown best practices".
           npm ci
           out="$RUNNER_TEMP/site"
           rm -rf "$out"
