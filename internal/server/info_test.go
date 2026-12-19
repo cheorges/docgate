@@ -112,3 +112,9 @@ func TestInfoPageShowsTheMCPAddress(t *testing.T) {
 
 	wantIn(t, body, "<code>https://docs.example.org/_mcp</code>")
 }
+
+func TestInfoPageShowsTheTagline(t *testing.T) {
+	body := infoBody(t, server.BuildInfo{})
+
+	wantIn(t, body, "Docs for every branch, open to all or only to your team.")
+}

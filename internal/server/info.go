@@ -31,7 +31,7 @@ dd { margin: 0; font-variant-numeric: tabular-nums; }
 <header>
 {{.Logo}}
 <h1>docgate</h1>
-<p class="tagline">Serves a repository's VitePress docs per branch</p>
+<p class="tagline">Docs for every branch, open to all or only to your team.</p>
 </header>
 <dl>
 <dt>Version</dt><dd><strong>{{.Version}}</strong></dd>
