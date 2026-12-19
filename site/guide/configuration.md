@@ -34,6 +34,7 @@ Sizes are in bytes.
 | `/<slug>/public/...` | public part of a branch |
 | `/<slug>/private/...` | private part of a branch, after the GitHub login |
 | `/_auth/login`, `/_auth/callback`, `/_auth/logout` | GitHub login |
+| `/_auth/me` | who is logged in, for a [user menu](./markdown#user-menu-in-the-private-part) |
 | `/_api/v1/sites` | `GET`: branches with the time of their last upload |
 | `/_api/v1/sites/<slug>` | `PUT`: upload a branch, `DELETE`: remove it |
 | `/_health` | health check |

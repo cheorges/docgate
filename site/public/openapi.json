@@ -446,6 +446,41 @@
         }
       }
     },
+    "/_auth/me": {
+      "get": {
+        "tags": [
+          "Login"
+        ],
+        "operationId": "currentUser",
+        "summary": "Who is logged in",
+        "description": "For a user menu in the private part: a script on a page fetches it with the session cookie. Answers only pages on this host; docgate sends no CORS headers.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The logged-in account. Not cached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUser"
+                },
+                "example": {
+                  "id": 19465298,
+                  "login": "cheorges",
+                  "avatar_url": "https://avatars.githubusercontent.com/u/19465298"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session. Empty body; unlike a page, no redirect to the login."
+          }
+        }
+      }
+    },
     "/_health": {
       "get": {
         "tags": [
@@ -784,6 +819,29 @@
                 }
               }
             }
+          }
+        }
+      },
+      "CurrentUser": {
+        "type": "object",
+        "required": [
+          "id",
+          "login",
+          "avatar_url"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "GitHub account number, the one `ALLOWED_USERS` lists."
+          },
+          "login": {
+            "type": "string",
+            "description": "GitHub login name."
+          },
+          "avatar_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Profile picture at GitHub."
           }
         }
       }
