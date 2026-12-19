@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "docgate",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "summary": "Serves the VitePress docs of a repository per branch, with a public part and a private part behind a GitHub login.",
     "description": "Paths starting with `_` belong to docgate; slugs never start with `_`. The deploy API needs the deploy token as a bearer token.",
     "license": {

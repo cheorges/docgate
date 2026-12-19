@@ -130,7 +130,7 @@ Someone who is not on the list sees their account number after logging in and ca
 
 ## Updating
 
-`latest` follows the main branch of docgate; `1.2.3` and `1.2` follow releases. Update with:
+`latest` follows the main branch of docgate; `1.2.3`, `1.2` and `1` follow releases. Update with:
 
 ```bash
 docker compose pull && docker compose up -d
