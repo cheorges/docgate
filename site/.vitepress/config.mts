@@ -17,26 +17,30 @@ export default defineConfig({
   themeConfig: {
     logo: { src: '/logo.svg', alt: '' },
     nav: [
-      { text: 'Getting started', link: '/guide/getting-started' },
-      { text: 'Configuration', link: '/guide/configuration' },
-      { text: 'GitHub Actions', link: '/guide/github-actions' },
-      { text: 'MCP', link: '/guide/mcp' },
-      { text: 'Markdown', link: '/guide/markdown' },
-      { text: 'API reference', link: '/guide/api' },
+      {
+        text: 'Setup',
+        items: [
+          { text: 'Install on a server', link: '/guide/getting-started' },
+          { text: 'Configuration', link: '/guide/configuration' },
+          { text: 'GitHub Actions', link: '/guide/github-actions' },
+        ],
+      },
+      { text: 'AI integration', link: '/guide/mcp' },
+      { text: 'Writing docs', link: '/guide/markdown' },
+      { text: 'Reference', link: '/guide/api' },
     ],
     sidebar: [
       {
-        text: 'Guide',
+        text: 'Setup',
         items: [
-          { text: 'Getting started', link: '/guide/getting-started' },
-          { text: 'Try it locally', link: '/guide/demo' },
+          { text: 'Install on a server', link: '/guide/getting-started' },
           { text: 'Configuration', link: '/guide/configuration' },
-          { text: 'Deploying with GitHub Actions', link: '/guide/github-actions' },
-          { text: 'Docs for AI tools (MCP)', link: '/guide/mcp' },
-          { text: 'Markdown best practices', link: '/guide/markdown' },
-          { text: 'API reference', link: '/guide/api' },
+          { text: 'GitHub Actions', link: '/guide/github-actions' },
         ],
       },
+      { text: 'AI integration', items: [{ text: 'MCP server', link: '/guide/mcp' }] },
+      { text: 'Writing docs', items: [{ text: 'Markdown best practices', link: '/guide/markdown' }] },
+      { text: 'Reference', items: [{ text: 'HTTP API', link: '/guide/api' }] },
     ],
     socialLinks: [
       { icon: 'github', link: 'https://github.com/cheorges/docgate', ariaLabel: 'docgate on GitHub' },

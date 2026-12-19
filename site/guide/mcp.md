@@ -1,4 +1,4 @@
-# Docs for AI tools (MCP)
+# MCP server
 
 docgate serves the docs to AI tools such as Claude Code over the [Model Context Protocol](https://modelcontextprotocol.io)
 (MCP), at `/_mcp`.

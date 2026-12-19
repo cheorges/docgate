@@ -1,4 +1,4 @@
-# Getting started
+# Install on a server
 
 You need a server with Docker and a domain of its own for the docs, e.g. `docs.example.org`. docgate serves plain
 HTTP on port 8080; put a reverse proxy with HTTPS in front of it.
@@ -98,7 +98,7 @@ curl -i http://127.0.0.1:8080/_health
 
 ## Docs for AI tools
 
-docgate also serves the docs to AI tools at `https://docs.example.org/_mcp`, see [Docs for AI tools (MCP)](./mcp).
+docgate also serves the docs to AI tools at `https://docs.example.org/_mcp`, see [MCP server](./mcp).
 
 ## Letting people in later
 

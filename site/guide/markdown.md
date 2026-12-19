@@ -1,7 +1,7 @@
 # Markdown best practices
 
 How to build VitePress docs for docgate, so they read well in the browser and through the [MCP server](./mcp).
-`demo/site` in the repository follows these practices; the [local demo](./demo) serves it.
+`demo/site` in the repository follows these practices; the [local demo](https://github.com/cheorges/docgate#try-it-locally) serves it.
 
 ## Markdown copies
 
