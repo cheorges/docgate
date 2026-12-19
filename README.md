@@ -10,13 +10,12 @@ docgate serves the VitePress documentation of one GitHub repository, one copy pe
 public part and a private part behind a GitHub login. GitHub Actions builds the docs and uploads them;
 a new version is live within seconds and switches over atomically.
 
-It is a single Go program in a distroless image of about 20 MB, running as a non-root user. Your
-repository builds the docs, docgate stores and serves them, and a reverse proxy in front adds HTTPS.
+It is a single Go program in a distroless image of about 20 MB, running as a non-root user. It does
+not build anything and does not speak TLS: put a reverse proxy with HTTPS in front of it.
+
+**[Documentation](https://cheorges.github.io/docgate/)**
 
 ![A new branch is pushed, the GitHub Actions workflow builds and uploads its docs, docgate lists the branch, and its address shows the docs](site/public/overview.gif)
-
-- <code>docs.example.org/&lt;branch&gt;/<b>public</b>/</code>: anyone
-- <code>docs.example.org/&lt;branch&gt;/<b>private</b>/</code>: the GitHub accounts you allow
 
 ## MCP
 
@@ -33,10 +32,7 @@ claude plugin install docgate@docgate
 ```
 
 Claude Code then asks for the instance's MCP address, shown on its `/_info` page. More instances:
-
-```bash
-claude mcp add --transport http <name> https://<instance>/_mcp
-```
+`claude mcp add --transport http <name> https://<instance>/_mcp`.
 
 ## License
 
