@@ -106,3 +106,9 @@ func TestEmbeddedLogoMatchesSite(t *testing.T) {
 		t.Fatal("internal/server/logo.svg differs from site/public/logo.svg; copy the site's logo")
 	}
 }
+
+func TestInfoPageShowsTheMCPAddress(t *testing.T) {
+	body := infoBody(t, server.BuildInfo{})
+
+	wantIn(t, body, "<code>https://docs.example.org/_mcp</code>")
+}

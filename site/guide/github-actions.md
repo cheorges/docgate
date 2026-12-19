@@ -22,6 +22,30 @@ docs/
 
 Do not set `base`; the workflow sets it. Use `withBase()` for paths you write by hand, e.g. a favicon in `head`.
 
+### Markdown for AI tools
+
+docgate's [MCP server](./mcp) reads Markdown, not HTML. Add `vitepress-plugin-llms` to both configurations, so every
+build writes `llms.txt` and a `.md` copy of each page next to the HTML:
+
+```bash
+npm install --save-dev --save-exact vitepress-plugin-llms@1.15.0
+```
+
+```ts
+// public/.vitepress/config.mts and private/.vitepress/config.mts
+import { defineConfig } from 'vitepress';
+import llmstxt from 'vitepress-plugin-llms';
+
+export default defineConfig({
+  vite: { plugins: [llmstxt()] },
+  // ...
+});
+```
+
+Without the plugin the docs still work in the browser; the MCP tools then answer that the branch has no Markdown.
+Content that a Vue component renders at build time is missing from the Markdown; wrap a plain-text version in
+`<llm-only>` if AI tools need it.
+
 ## 1. Add the address and the token
 
 In your repository:

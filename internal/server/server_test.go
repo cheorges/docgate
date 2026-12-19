@@ -53,6 +53,12 @@ func newHarness(t *testing.T, adjust ...func(*config.Config)) *harness {
 // newHarnessWithBuild is newHarness for a server built with the given version information.
 func newHarnessWithBuild(t *testing.T, build server.BuildInfo, adjust ...func(*config.Config)) *harness {
 	t.Helper()
+	return newHarnessWithDeps(t, build, nil, adjust...)
+}
+
+// newHarnessWithDeps is newHarnessWithBuild with an HTTP client for MCP client documents.
+func newHarnessWithDeps(t *testing.T, build server.BuildInfo, httpClient *http.Client, adjust ...func(*config.Config)) *harness {
+	t.Helper()
 
 	clock := &testClock{now: time.Date(2026, 12, 13, 12, 0, 0, 0, time.UTC)}
 
@@ -63,10 +69,11 @@ func newHarnessWithBuild(t *testing.T, build server.BuildInfo, adjust ...func(*c
 	github := newFakeGitHub(t, cfg)
 	logs := &syncBuffer{}
 	h, err := server.New(cfg, server.Deps{
-		Log:    slog.New(slog.NewJSONHandler(logs, &slog.HandlerOptions{Level: slog.LevelDebug})),
-		Now:    clock.Now,
-		GitHub: server.GitHubEndpoints{WebURL: github.URL, APIURL: github.URL},
-		Build:  build,
+		Log:        slog.New(slog.NewJSONHandler(logs, &slog.HandlerOptions{Level: slog.LevelDebug})),
+		Now:        clock.Now,
+		GitHub:     server.GitHubEndpoints{WebURL: github.URL, APIURL: github.URL},
+		Build:      build,
+		HTTPClient: httpClient,
 	})
 	if err != nil {
 		t.Fatalf("server.New: %v", err)

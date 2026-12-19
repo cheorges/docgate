@@ -40,7 +40,12 @@ type Config struct {
 	MaxSites           int
 	ListenAddr         string
 	DataDir            string
+	// MCPClients are the client ID URLs of the MCP clients that may ask for a sign-in.
+	MCPClients []string
 }
+
+// ClaudeCodeClient is the client ID Claude Code signs in to MCP servers with.
+const ClaudeCodeClient = "https://claude.ai/oauth/claude-code-client-metadata"
 
 const (
 	minSessionSecretBytes = 32
@@ -66,6 +71,7 @@ func Load(getenv func(string) string) (Config, error) {
 		MaxSites:           int(l.positiveInt("MAX_SITES", 50)),
 		ListenAddr:         l.optional("LISTEN_ADDR", ":8080"),
 		DataDir:            l.optional("DATA_DIR", "/data"),
+		MCPClients:         l.httpsURLs("MCP_CLIENTS", ClaudeCodeClient),
 	}
 	cfg.OAuthCallbackURL = l.absoluteURL("OAUTH_CALLBACK_URL", false)
 	if cfg.OAuthCallbackURL == "" && cfg.PublicURL != "" {
@@ -170,6 +176,22 @@ func (l *loader) users(name string) []User {
 		users = append(users, User{ID: id, Name: strings.TrimSpace(label)})
 	}
 	return users
+}
+
+// httpsURLs reads a comma-separated list of https URLs; an empty value means fallback.
+func (l *loader) httpsURLs(name, fallback string) []string {
+	v := l.optional(name, fallback)
+	var urls []string
+	for i, entry := range strings.Split(v, ",") {
+		entry = strings.TrimSpace(entry)
+		u, err := url.Parse(entry)
+		if err != nil || u.Scheme != "https" || u.Host == "" {
+			l.fail(name, "entry %d must be an https URL", i+1)
+			continue
+		}
+		urls = append(urls, entry)
+	}
+	return urls
 }
 
 func (l *loader) slug(name, fallback string) string {

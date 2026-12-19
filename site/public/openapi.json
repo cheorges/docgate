@@ -27,6 +27,10 @@
       "name": "Login"
     },
     {
+      "name": "MCP",
+      "description": "Model Context Protocol for AI tools such as Claude Code: JSON-RPC messages by POST, protocol version 2025-11-25 (Streamable HTTP, without sessions or streams). Tools: list_pages, read_page, search_docs. They read the Markdown copies that vitepress-plugin-llms writes next to each page."
+    },
+    {
       "name": "Operations"
     }
   ],
@@ -474,6 +478,210 @@
           }
         }
       }
+    },
+    "/_mcp": {
+      "post": {
+        "tags": [
+          "MCP"
+        ],
+        "operationId": "mcp",
+        "summary": "MCP request",
+        "description": "One JSON-RPC request or notification. Answers `initialize`, `ping`, `tools/list` and `tools/call`; other methods, such as `server/discover` of newer protocol versions, get the JSON-RPC error -32601. Without a token the tools read the public area only; a tool call that asks for the private area then gets 401 with a `WWW-Authenticate` header that leads the client to the sign-in. With a valid token both areas are open and the tool list_branches is added. A request with an `Origin` header other than the instance's address is refused.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "202": {
+            "description": "Notification accepted, no body."
+          },
+          "403": {
+            "description": "Origin not allowed."
+          },
+          "413": {
+            "description": "Request larger than 1 MB."
+          },
+          "401": {
+            "description": "The tool call asks for the private area without a valid token. The `WWW-Authenticate` header names the resource metadata."
+          }
+        },
+        "security": [
+          {},
+          {
+            "mcpToken": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "MCP"
+        ],
+        "operationId": "mcpGet",
+        "summary": "Not supported",
+        "description": "This server sends no event stream.",
+        "responses": {
+          "405": {
+            "description": "Use POST."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MCP"
+        ],
+        "operationId": "mcpDelete",
+        "summary": "Not supported",
+        "description": "There are no sessions to end.",
+        "responses": {
+          "405": {
+            "description": "Use POST."
+          }
+        }
+      }
+    },
+    "/.well-known/oauth-protected-resource": {
+      "get": {
+        "tags": [
+          "MCP"
+        ],
+        "operationId": "mcpResourceMetadata",
+        "summary": "Protected resource metadata",
+        "description": "RFC 9728: the MCP endpoint and the authorization server that issues its tokens.",
+        "responses": {
+          "200": {
+            "description": "Metadata.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/oauth-protected-resource/_mcp": {
+      "get": {
+        "tags": [
+          "MCP"
+        ],
+        "operationId": "mcpResourceMetadataForPath",
+        "summary": "Protected resource metadata of /_mcp",
+        "description": "RFC 9728: the MCP endpoint and the authorization server that issues its tokens.",
+        "responses": {
+          "200": {
+            "description": "Metadata.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/oauth-authorization-server": {
+      "get": {
+        "tags": [
+          "MCP"
+        ],
+        "operationId": "mcpServerMetadata",
+        "summary": "Authorization server metadata",
+        "description": "RFC 8414: endpoints and supported methods of the MCP sign-in. Clients identify with a client ID metadata document; there is no client registration.",
+        "responses": {
+          "200": {
+            "description": "Metadata.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/authorize": {
+      "get": {
+        "tags": [
+          "MCP"
+        ],
+        "operationId": "mcpAuthorize",
+        "summary": "Start the MCP sign-in",
+        "description": "OAuth 2.1 authorization request with PKCE (S256). The client ID must be listed in MCP_CLIENTS; its document must register the redirect address (loopback addresses match with any port). Without a docgate session the browser goes to the GitHub login first. Shows a page that asks the person to allow access.",
+        "responses": {
+          "200": {
+            "description": "Consent page.",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "302": {
+            "description": "To the GitHub login."
+          },
+          "400": {
+            "description": "Request refused; the page says why.",
+            "content": {
+              "text/html": {}
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MCP"
+        ],
+        "operationId": "mcpConsent",
+        "summary": "Answer of the consent page",
+        "description": "Allow: back to the client's redirect address with code, state and iss. Cancel: with error=access_denied. The form carries a signed token bound to the account and the request.",
+        "responses": {
+          "302": {
+            "description": "Back to the client."
+          },
+          "400": {
+            "description": "Request refused.",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "403": {
+            "description": "Confirmation could not be verified.",
+            "content": {
+              "text/html": {}
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/token": {
+      "post": {
+        "tags": [
+          "MCP"
+        ],
+        "operationId": "mcpToken",
+        "summary": "Trade a code or refresh token",
+        "description": "grant_type authorization_code (with code_verifier, client_id, redirect_uri) or refresh_token. Access tokens last 1 hour. A refresh token can be used once and never extends the sign-in beyond SESSION_TTL after the login.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tokens.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "OAuth error such as invalid_grant.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -488,6 +696,11 @@
         "in": "cookie",
         "name": "docgate_session",
         "description": "Set by the GitHub login. Readers get it in the browser; it is not meant for scripts."
+      },
+      "mcpToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Access token from /_mcp/token, after the MCP sign-in. Opens the private area to the MCP tools."
       }
     },
     "parameters": {

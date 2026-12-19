@@ -39,6 +39,9 @@ type Deps struct {
 	Log *slog.Logger
 	// Build is what /_info shows about this build.
 	Build BuildInfo
+	// HTTPClient loads the descriptions of MCP clients; nil means a plain client. Tests point
+	// it at a stand-in server.
+	HTTPClient *http.Client
 }
 
 type server struct {
@@ -47,6 +50,7 @@ type server struct {
 	log       *slog.Logger
 	tokenHash [sha256.Size]byte
 	build     BuildInfo
+	mcpAuth   *mcpAuth
 }
 
 // New builds the complete docgate handler.
@@ -94,7 +98,11 @@ func newHandler(cfg config.Config, deps Deps) (http.Handler, []string, error) {
 	r.handle("GET /_api/v1/sites", s.requireToken(s.listSites))
 	r.handle("GET /{slug}/public", s.redirectToArea(site.Public))
 	r.handle("GET /{slug}/public/{path...}", s.servePublic)
-	newAuth(s, deps).routes(r)
+	logins := newAuth(s, deps)
+	logins.routes(r)
+	s.mcpAuth = newMCPAuth(logins, deps)
+	s.mcpAuth.routes(r)
+	s.mcpRoutes(r)
 	r.handle("GET /", notFound)
 	return logRequests(log, securityHeaders(rejectDotSegments(r.mux))), r.patterns, nil
 }

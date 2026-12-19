@@ -1,0 +1,18 @@
+{
+  "name": "docgate",
+  "version": "0.1.0",
+  "description": "Read and search the docs that docgate instances serve: public pages without sign-in, private pages after a GitHub sign-in.",
+  "author": {
+    "name": "cheorges"
+  },
+  "homepage": "https://cheorges.github.io/docgate/guide/mcp",
+  "repository": "https://github.com/cheorges/docgate",
+  "license": "MIT",
+  "userConfig": {
+    "host": {
+      "type": "string",
+      "title": "docgate MCP address",
+      "description": "The MCP address of a docgate instance, shown on its /_info page, e.g. https://docs.example.org/_mcp. For more instances run: claude mcp add --transport http <name> <address>"
+    }
+  }
+}

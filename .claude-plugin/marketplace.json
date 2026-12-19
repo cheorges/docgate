@@ -1,0 +1,13 @@
+{
+  "name": "docgate",
+  "owner": {
+    "name": "cheorges"
+  },
+  "plugins": [
+    {
+      "name": "docgate",
+      "source": "./plugin",
+      "description": "Read and search the docs that docgate instances serve, over MCP."
+    }
+  ]
+}
