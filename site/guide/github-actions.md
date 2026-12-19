@@ -20,12 +20,15 @@ docs/
     └── index.md
 ```
 
-Do not set `base`; the workflow sets it. Use `withBase()` for paths you write by hand, e.g. a favicon in `head`.
+The workflow sets `base` for each part. Use `withBase()` for paths you write by hand, e.g. a favicon in `head`.
 
-### Markdown for AI tools
+### Docs in Markdown: best practices
 
-docgate's [MCP server](./mcp) reads Markdown, not HTML. Add `vitepress-plugin-llms` to both configurations, so every
-build writes `llms.txt` and a `.md` copy of each page next to the HTML:
+Each part is its own VitePress build. These settings make both work well in the browser and for docgate's
+[MCP server](./mcp), which reads a Markdown copy of every page.
+
+**Markdown copies with `vitepress-plugin-llms`.** Add the plugin to both configurations; every build then writes
+`llms.txt` and a `.md` copy of each page next to the HTML:
 
 ```bash
 npm install --save-dev --save-exact vitepress-plugin-llms@1.15.0
@@ -37,14 +40,37 @@ import { defineConfig } from 'vitepress';
 import llmstxt from 'vitepress-plugin-llms';
 
 export default defineConfig({
+  cleanUrls: true,
   vite: { plugins: [llmstxt()] },
   // ...
 });
 ```
 
-Without the plugin the docs still work in the browser; the MCP tools then answer that the branch has no Markdown.
-Content that a Vue component renders at build time is missing from the Markdown; wrap a plain-text version in
-`<llm-only>` if AI tools need it.
+**Clean addresses.** With `cleanUrls: true` pages have addresses like `/main/public/guide/setup`; docgate serves
+them as they are.
+
+**One page, one topic, one heading.** Start each page with a single `# ` heading that names its topic. The heading
+is the page title in `list_pages` and in search results, and search ranks words in headings higher. A
+`description` in the front matter goes into `llms.txt`.
+
+**Text for everyone, components for the browser.** Write content as Markdown text, so it appears in the browser and
+in the Markdown copy. Content that a Vue component renders at build time reaches AI tools through a plain-text
+version in `<llm-only>`; browser-only parts go into `<llm-exclude>`.
+
+**Private pages in the private folder.** Each part carries its own pages, search index and assets, so whatever
+lies in `private/` stays behind the GitHub login, in the browser and over MCP.
+
+**Links between the parts.** In `nav` or a hero action, link to the other part with a path relative to the base and
+`target: '_self'`, so the browser loads the other build:
+
+```ts
+nav: [{ text: 'Internal docs', link: '/../private/', target: '_self' }],
+```
+
+The path ends with `/`, and works for every branch and page depth. For logging out, put plain HTML into a page:
+`<a href="/_auth/logout" target="_self">Log out</a>`.
+
+**Paths you write by hand** use `withBase()`, e.g. a favicon in `head`.
 
 ## 1. Add the address and the token
 
@@ -73,8 +99,8 @@ Adjust the settings under `env` at its top:
 | Setting | Default | Meaning |
 |---|---|---|
 | `DOCS_DIR` | `docs` | folder with `package.json` and `package-lock.json` |
-| `PUBLIC_SRC` | `public` | folder of the public part inside `DOCS_DIR`; empty if there is none |
-| `PRIVATE_SRC` | `private` | folder of the private part inside `DOCS_DIR`; empty if there is none |
+| `PUBLIC_SRC` | `public` | folder of the public part inside `DOCS_DIR`; empty for docs with a private part alone |
+| `PRIVATE_SRC` | `private` | folder of the private part inside `DOCS_DIR`; empty for docs with a public part alone |
 
 Commit it on the default branch; GitHub runs it from there when a branch is deleted. The next push publishes.
 
@@ -87,15 +113,15 @@ On every push:
 3. uploads both parts to docgate, in a separate job
 4. writes the address of the docs into the run summary
 
-When a branch is deleted, it removes the branch's docs; a branch that was never published is skipped.
+When a branch is deleted, it removes the branch's docs.
 
-Only the upload and delete jobs get the deploy token, and they run no code from your repository or its
-dependencies. Runs for the same branch never overlap.
+The deploy token goes to the upload and delete jobs alone, which run docgate's own steps. Runs for the same branch
+go one after the other.
 
 ## Branches and slugs
 
-The slug is the branch name in lower case, every character other than `a-z` and `0-9` turned into `-`, no `-`
-twice in a row or at either end, at most 63 characters.
+The slug is the branch name in lower case, with every run of characters other than `a-z` and `0-9` turned into a
+single `-`, trimmed at both ends, at most 63 characters.
 
 | Branch | Address |
 |---|---|

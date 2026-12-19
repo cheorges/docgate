@@ -14,17 +14,17 @@ a new version is live within seconds and switches over atomically.
 
 ```
 https://docs.example.org/<branch>/public/    anyone
-https://docs.example.org/<branch>/private/   only the GitHub accounts you allow
+https://docs.example.org/<branch>/private/   the GitHub accounts you allow
 ```
 
-It is a single Go program in a distroless image of about 20 MB, running as a non-root user. It does
-not build anything and does not speak TLS: put a reverse proxy with HTTPS in front of it.
+It is a single Go program in a distroless image of about 20 MB, running as a non-root user. Your
+repository builds the docs, docgate stores and serves them, and a reverse proxy in front adds HTTPS.
 
 ## Docs for AI tools (MCP)
 
 docgate also serves the docs to AI tools over the [Model Context Protocol](https://modelcontextprotocol.io), at
 `https://docs.example.org/_mcp`. Claude Code and other MCP clients can list, read and search the pages of any
-branch: the public part without sign-in, the private part after the same GitHub login as in the browser.
+branch: the public part right away, the private part after the same GitHub login as in the browser.
 
 This repository is also a Claude Code plugin marketplace. The `docgate` plugin connects Claude Code to a docgate
 instance and brings a skill that has Claude look things up in your docs before it guesses:

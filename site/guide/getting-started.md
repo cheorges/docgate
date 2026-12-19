@@ -14,7 +14,7 @@ Open [github.com/settings/applications/new](https://github.com/settings/applicat
 | Homepage URL | `https://docs.example.org` |
 | Authorization callback URL | `https://docs.example.org/_auth/callback` |
 
-Register the app, note the *Client ID* and generate a client secret. docgate needs no scopes.
+Register the app, note the *Client ID* and generate a client secret. The default permissions are all docgate needs.
 
 ## 2. Start docgate
 
@@ -36,13 +36,13 @@ The script:
 6. starts docgate and waits until it answers
 7. prints the two commands that connect a repository, see [Deploying with GitHub Actions](./github-actions)
 
-::: tip Without questions
+::: tip Unattended
 Set `PUBLIC_URL`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `ALLOWED_GITHUB_NAMES` beforehand, and the
-script asks nothing.
+script runs through on its own.
 :::
 
-docgate listens on `127.0.0.1:8080`; `DOCGATE_PORT` changes the port. If a setting is wrong, docgate does not
-start and `docker compose logs docs` says why. All settings: [Configuration](./configuration).
+docgate listens on `127.0.0.1:8080`; `DOCGATE_PORT` changes the port. `docker compose logs docs` shows its start,
+including any setting to fix. All settings: [Configuration](./configuration).
 
 ::: tip Data folder
 docgate runs as UID 65532 and must own `/data`. The named volume handles that. For a host folder instead:
@@ -54,10 +54,9 @@ sudo mkdir -p /srv/docs-data && sudo chown 65532:65532 /srv/docs-data
 
 ## 3. Put HTTPS in front
 
-docgate does not speak TLS. A reverse proxy on the same server takes HTTPS for your domain and forwards it to
-`127.0.0.1:8080`. HTTPS is required: the login cookie is marked secure, and over plain HTTP the browser drops it,
-so the login would end on the login page again. docgate therefore refuses to start with an `http://` address,
-except for `localhost` while you try it out.
+A reverse proxy on the same server takes HTTPS for your domain and forwards it to `127.0.0.1:8080`. docgate relies
+on HTTPS: its login cookie is marked secure, and browsers keep such cookies over HTTPS. So `PUBLIC_URL` is an
+`https://` address; `http://localhost` works while you try docgate out.
 
 With [Caddy](https://caddyserver.com), which fetches the certificate itself, the whole `Caddyfile` is:
 
@@ -113,8 +112,8 @@ The docs need Markdown copies of their pages for this; see [Docs for AI tools (M
 
 ## Letting people in later
 
-Access depends on the GitHub account number, not the user name: renaming an account keeps access, taking over an
-old name does not grant it. Find a number:
+Access follows the GitHub account number: an account keeps its access when it is renamed, and a new owner of an
+old name starts without it. Find a number:
 
 ```bash
 gh api users/<name> --jq .id
@@ -126,7 +125,7 @@ Add `<number>:<name>` to `ALLOWED_USERS` in `.env` (comma separated) and restart
 docker compose up -d
 ```
 
-Someone who is not on the list sees their account number after logging in and can send it to you.
+Someone outside the list sees their account number after logging in and can send it to you.
 
 ## Updating
 

@@ -1,17 +1,17 @@
 # Configuration
 
-docgate reads its settings from environment variables at start. If one is missing or invalid, it does not start
-and logs every problem.
+docgate reads its settings from environment variables at start, checks all of them and logs every setting that
+needs a fix before it runs.
 
 ## Settings
 
 | Variable | Required | Default | Meaning |
 |---|---|---|---|
-| `PUBLIC_URL` | yes | | Address of the installation, e.g. `https://docs.example.org`. Must be `https`; `http` only for `localhost` |
+| `PUBLIC_URL` | yes | | Address of the installation, e.g. `https://docs.example.org`. An `https` address; `http` works for `localhost` |
 | `OAUTH_CALLBACK_URL` | no | `PUBLIC_URL` + `/_auth/callback` | Callback address registered in the OAuth App. Same rule as `PUBLIC_URL` |
 | `GITHUB_CLIENT_ID` | yes | | Client ID of the OAuth App |
 | `GITHUB_CLIENT_SECRET` | yes | | Client secret of the OAuth App |
-| `ALLOWED_USERS` | yes | | GitHub accounts allowed into the private part, `<number>:<name>`, comma separated. Only the number counts; the name is optional |
+| `ALLOWED_USERS` | yes | | GitHub accounts allowed into the private part, `<number>:<name>`, comma separated. The number decides; the name is optional |
 | `SESSION_SECRET` | yes | | Key that signs the login cookies, at least 32 bytes |
 | `DEPLOY_TOKEN` | yes | | Token for uploads, at least 32 characters |
 | `DEFAULT_BRANCH` | no | `main` | Slug the start page `/` leads to |
@@ -40,7 +40,7 @@ Sizes are in bytes.
 | `/_info` | version, commit, build date and MCP address, links to the code and this guide |
 | `/_mcp` | the docs for AI tools, see [MCP](./mcp) |
 
-Paths starting with `_` belong to docgate; slugs never start with `_`. Every endpoint with its answers: [API reference](./api).
+Paths starting with `_` belong to docgate; slugs start with a letter or a digit. Every endpoint with its answers: [API reference](./api).
 
 ## Logs
 
@@ -52,5 +52,9 @@ JSON lines on standard output, readable with `docker compose logs docs`:
 | `upload` | `slug`, `bytes`, `result` (`created`, `replaced`, `rejected`, `failed`), `reason` when rejected, `error` when failed |
 | `delete` | `slug`, `result` (`deleted`, `not found`, `rejected`, `failed`), `error` when failed |
 | `login` | `result` (`allowed`, `refused`, `rejected`, `cancelled`, `failed`), `github_id`, `github_login` |
+| `mcp tool` | `tool`, `branch`, `area`, `hits`, `github_id` when signed in |
+| `mcp authorize` | `client`, `github_id`, `result` (`allowed`, `denied`, `rejected`) |
+| `mcp token` | `grant`, `client`, `github_id`, `result` (`issued`, `refused`) |
 
-Logs never contain tokens, cookies, OAuth codes or query strings. Health checks are not logged.
+Logs keep to these fields: tokens, cookies, OAuth codes, search words and query strings stay out of them, and so do
+health checks.

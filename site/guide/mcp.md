@@ -9,13 +9,13 @@ e.g. `https://docs.example.org/_mcp`; the [info page](./configuration#addresses)
 | `list_pages` | Lists the pages of a branch with path and title |
 | `read_page` | Returns one page as Markdown |
 | `search_docs` | Finds pages that contain words, best first, with a snippet |
-| `list_branches` | Lists the branches with docs; only after [sign-in](#sign-in-for-the-private-part) |
+| `list_branches` | Lists the branches with docs, after [sign-in](#sign-in-for-the-private-part) |
 
-Every tool reads the default branch unless it is given another one (`branch`, as it appears in the docs address),
-and the public part unless it asks for another (`area`).
+Every tool reads the default branch, or the branch it names (`branch`, as it appears in the docs address), and the
+public part, or the part it names (`area`).
 
-The tools read Markdown, not HTML: the docs must be built with `vitepress-plugin-llms`, see
-[Markdown for AI tools](./github-actions#markdown-for-ai-tools).
+The tools read Markdown; build the docs with `vitepress-plugin-llms`, see
+[Docs in Markdown: best practices](./github-actions#docs-in-markdown-best-practices).
 
 ## Install the Claude Code plugin
 
@@ -36,26 +36,25 @@ works, and to name the page it answers from.
 
 ## Sign-in for the private part
 
-Without sign-in the tools read the public part. When Claude asks for the private part (`area: "private"`), docgate
-answers that a sign-in is needed, and Claude Code shows the server as needing authentication:
+The tools read the public part right away. When Claude asks for the private part (`area: "private"`), docgate asks
+for a sign-in, and Claude Code shows the server as needing authentication:
 
 1. Run `/mcp`, pick the docgate server and choose **Authenticate**.
-2. The browser opens docgate. If you are not logged in yet, log in with GitHub, as for the private docs in the
-   browser.
+2. The browser opens docgate. Log in with GitHub when it asks, as for the private docs in the browser.
 3. docgate asks whether Claude Code may read the documentation. Choose **Allow**; the browser returns to Claude Code.
 4. Ask again. With the sign-in the tools read both parts, and a fourth tool, `list_branches`, lists the branches.
 
 The same accounts as in the browser may sign in: those in `ALLOWED_USERS`. A sign-in lasts as long as a browser login
-(`SESSION_TTL`) and is not extended by use; Claude Code renews its one-hour access in the background. An account
+(`SESSION_TTL`), counted from the login; Claude Code renews its one-hour access in the background. An account
 removed from `ALLOWED_USERS` loses access when docgate restarts with the new setting. Changing `SESSION_SECRET` ends
 every sign-in, in the browser and in AI tools.
 
-docgate lets only known programs sign in: `MCP_CLIENTS` lists them by the address of their client description and is
-set to Claude Code by default. docgate gives its own tokens to the program; the GitHub login never leaves docgate.
+`MCP_CLIENTS` lists the programs that may sign in, by the address of their client description; the default is
+Claude Code. docgate gives the program tokens of its own and keeps the GitHub login to itself.
 
-## Limits
+## Sizes
 
-- One search reads at most 2,000 pages and 20 MB; a larger site gets results from the pages read so far, and the
-  answer says so.
-- `read_page` returns at most 200 KB of a page.
-- Content that a Vue component renders at build time is missing from the Markdown.
+- One search reads up to 2,000 pages and 20 MB; for a larger site the answer says which part it covered.
+- `read_page` returns up to 200 KB of a page.
+- Content that a Vue component renders reaches the Markdown through `<llm-only>`, see
+  [best practices](./github-actions#docs-in-markdown-best-practices).
