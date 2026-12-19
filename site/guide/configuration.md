@@ -22,6 +22,7 @@ and logs every problem.
 | `MAX_SITES` | no | `50` | Most branches at the same time |
 | `LISTEN_ADDR` | no | `:8080` | Address inside the container |
 | `DATA_DIR` | no | `/data` | Where the docs are kept |
+| `MCP_CLIENTS` | no | Claude Code's client address | MCP clients that may sign in to read the private part, as the https addresses they identify with, comma separated. See [MCP](./mcp#sign-in-for-the-private-part) |
 
 Sizes are in bytes.
 

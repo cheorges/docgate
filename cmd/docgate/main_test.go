@@ -115,7 +115,7 @@ func TestStartRefusesShortSecretsWithoutPrintingThem(t *testing.T) {
 		{"DEPLOY_TOKEN", "short-deploy-token-31-chars!!!!"},
 	}
 	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
+		t.Run(tt.name+"="+tt.value, func(t *testing.T) {
 			env := validEnv(t)
 			env[tt.name] = tt.value
 
@@ -165,9 +165,11 @@ func TestStartRefusesOtherInvalidValues(t *testing.T) {
 		{"MAX_EXTRACTED_BYTES", "0"},
 		{"MAX_FILES", "-1"},
 		{"MAX_SITES", "many"},
+		{"MCP_CLIENTS", "http://claude.example/client"},
+		{"MCP_CLIENTS", "https://claude.example/client,not a url"},
 	}
 	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
+		t.Run(tt.name+"="+tt.value, func(t *testing.T) {
 			env := validEnv(t)
 			env[tt.name] = tt.value
 

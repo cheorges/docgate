@@ -110,16 +110,33 @@ func TestMCPNeverShowsThePrivateAreaWithoutSignIn(t *testing.T) {
 	h := newHarness(t)
 	h.upload(t, "main", docsBuild)
 
-	for _, args := range []map[string]any{
-		{"path": "private/clinic/escalation"},
-		{"path": "/main/private/clinic/escalation.md"},
-		{"path": "public/../private/clinic/escalation"},
-		{"path": "public/clinic/../../private/clinic/escalation.md"},
-		{"path": "public%2F..%2Fprivate/clinic/escalation"},
+	// Asking for the private area answers 401, which leads the client to the sign-in.
+	for _, call := range []map[string]any{
+		{"name": "read_page", "arguments": map[string]any{"path": "private/clinic/escalation"}},
+		{"name": "read_page", "arguments": map[string]any{"path": "/main/private/clinic/escalation.md"}},
+		{"name": "list_pages", "arguments": map[string]any{"area": "private"}},
+		{"name": "search_docs", "arguments": map[string]any{"query": "news2", "area": "private"}},
 	} {
-		text, isError := h.toolText(t, "read_page", args)
+		resp := h.mcpPost(t, "tools/call", call)
+		b := body(t, resp)
+		if resp.StatusCode != http.StatusUnauthorized || strings.Contains(b, "NEWS2") {
+			t.Errorf("%v: status %d, body %q; want 401 without private text", call, resp.StatusCode, b)
+		}
+		want := `Bearer resource_metadata="https://docs.example.org/.well-known/oauth-protected-resource/_mcp"`
+		if got := resp.Header.Get("WWW-Authenticate"); got != want {
+			t.Errorf("%v: WWW-Authenticate = %q, want %q", call, got, want)
+		}
+	}
+
+	// Paths that only pretend to stay in the public area are refused as such.
+	for _, path := range []string{
+		"public/../private/clinic/escalation",
+		"public/clinic/../../private/clinic/escalation.md",
+		"public%2F..%2Fprivate/clinic/escalation",
+	} {
+		text, isError := h.toolText(t, "read_page", map[string]any{"path": path})
 		if !isError || strings.Contains(text, "NEWS2") {
-			t.Errorf("read_page %v = %q, want an error without private text", args, text)
+			t.Errorf("read_page %s = %q, want an error without private text", path, text)
 		}
 	}
 
@@ -129,11 +146,6 @@ func TestMCPNeverShowsThePrivateAreaWithoutSignIn(t *testing.T) {
 	}
 	if !strings.Contains(text, "sign") {
 		t.Errorf("search_docs area all = %q, want a note that private needs sign-in", text)
-	}
-
-	text, isError := h.toolText(t, "list_pages", map[string]any{"area": "private"})
-	if !isError || strings.Contains(text, "escalation") {
-		t.Errorf("list_pages private = %q, want an error", text)
 	}
 }
 

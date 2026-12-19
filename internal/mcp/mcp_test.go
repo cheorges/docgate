@@ -12,7 +12,7 @@ import (
 	"github.com/cheorges/docgate/internal/mcp"
 )
 
-func newServer(t *testing.T, challenge func(http.ResponseWriter)) *httptest.Server {
+func newServer(t *testing.T, challenge func(http.ResponseWriter, *http.Request)) *httptest.Server {
 	t.Helper()
 	h := &mcp.Handler{
 		Name:         "docgate",
@@ -151,7 +151,7 @@ func TestToolsListAndCall(t *testing.T) {
 }
 
 func TestSignInRequiredAnswers401WithTheChallenge(t *testing.T) {
-	srv := newServer(t, func(w http.ResponseWriter) {
+	srv := newServer(t, func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("WWW-Authenticate", `Bearer resource_metadata="x"`)
 	})
 	resp := post(t, srv.URL, `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"echo","arguments":{"text":"private"}}}`)

@@ -35,6 +35,7 @@ func (s *server) mcpRoutes(r *routes) {
 		Origin:       origin(s.cfg.PublicURL),
 		Instructions: s.mcpInstructions,
 		Tools:        s.mcpTools,
+		Challenge:    s.mcpAuth.challenge,
 	}
 	for _, method := range []string{http.MethodPost, http.MethodGet, http.MethodDelete} {
 		r.handle(method+" /_mcp", h.ServeHTTP)
@@ -57,8 +58,12 @@ func origin(address string) string {
 	return u.Scheme + "://" + u.Host
 }
 
-// readableAreas are the areas the request's caller may read over MCP.
-func (s *server) readableAreas(*http.Request) []string {
+// readableAreas are the areas the request's caller may read over MCP: the private area only
+// with a valid access token of an allowed account.
+func (s *server) readableAreas(r *http.Request) []string {
+	if _, ok := s.mcpAuth.caller(r); ok {
+		return []string{site.Public, site.Private}
+	}
 	return []string{site.Public}
 }
 
@@ -77,11 +82,11 @@ func (s *server) mcpInstructions(*http.Request) string {
 		subject, s.cfg.PublicURL, s.cfg.DefaultBranch)
 }
 
-func (s *server) mcpTools(*http.Request) []mcp.Tool {
+func (s *server) mcpTools(r *http.Request) []mcp.Tool {
 	branch := map[string]any{"type": "string", "description": "Branch as it appears in the docs address, e.g. main or feature-login. Default: " + s.cfg.DefaultBranch + "."}
 	area := map[string]any{"type": "string", "enum": []string{site.Public, site.Private, areaAll},
 		"description": "Which part of the docs: public (default), private (needs sign-in) or all you may read."}
-	return []mcp.Tool{
+	tools := []mcp.Tool{
 		{
 			Name:        "list_pages",
 			Description: "List the pages of a branch's docs with path and title.",
@@ -107,6 +112,17 @@ func (s *server) mcpTools(*http.Request) []mcp.Tool {
 			Call: s.searchDocs,
 		},
 	}
+	// A client that sent a token, even an expired one, keeps the tool, so calling it answers
+	// with the 401 that makes the client renew its token instead of "unknown tool".
+	if _, state := s.mcpAuth.token(r); state != tokenNone {
+		tools = append(tools, mcp.Tool{
+			Name:        "list_branches",
+			Description: "List the branches that have docs, with the time of their last upload.",
+			InputSchema: objectSchema(map[string]any{}),
+			Call:        s.listBranches,
+		})
+	}
+	return tools
 }
 
 func objectSchema(properties map[string]any, required ...string) map[string]any {
@@ -168,6 +184,11 @@ func (s *server) openAreas(r *http.Request, branch, area string) (openedAreas, e
 		}
 		wanted = []string{site.Private}
 	case areaAll:
+		// A client that sent a token which no longer holds is told so, rather than getting
+		// less than it asked for.
+		if _, state := s.mcpAuth.token(r); state == tokenInvalid {
+			return openedAreas{}, errPrivateNeedsSignIn
+		}
 		wanted = readable
 		leftOut = !slices.Contains(readable, site.Private)
 	default:
@@ -208,11 +229,36 @@ func (o openedAreas) note() string {
 	return ""
 }
 
-func (s *server) logTool(tool, slug, area string, hits int) {
+func (s *server) logTool(r *http.Request, tool, slug, area string, hits int) {
 	if area == "" {
 		area = site.Public
 	}
-	s.log.Info("mcp tool", "tool", tool, "branch", slug, "area", area, "hits", hits)
+	args := []any{"tool", tool, "branch", slug, "area", area, "hits", hits}
+	if id, ok := s.mcpAuth.caller(r); ok {
+		args = append(args, "github_id", id)
+	}
+	s.log.Info("mcp tool", args...)
+}
+
+func (s *server) listBranches(r *http.Request, _ json.RawMessage) (string, error) {
+	if _, ok := s.mcpAuth.caller(r); !ok {
+		return "", errPrivateNeedsSignIn
+	}
+	sites, err := s.sites.List()
+	if err != nil {
+		return "", s.toolError("list_branches", err)
+	}
+	s.logTool(r, "list_branches", "", areaAll, len(sites))
+	var b strings.Builder
+	fmt.Fprintf(&b, "%d branches with docs (default: %s):\n", len(sites), s.cfg.DefaultBranch)
+	for _, site := range sites {
+		uploaded := "unknown"
+		if !site.UploadedAt.IsZero() {
+			uploaded = site.UploadedAt.UTC().Format("2006-01-02 15:04 UTC")
+		}
+		fmt.Fprintf(&b, "\n- %s, uploaded %s", site.Slug, uploaded)
+	}
+	return b.String(), nil
 }
 
 func (s *server) listPages(r *http.Request, raw json.RawMessage) (string, error) {
@@ -229,7 +275,7 @@ func (s *server) listPages(r *http.Request, raw json.RawMessage) (string, error)
 	if err != nil {
 		return "", s.toolError("list_pages", err)
 	}
-	s.logTool("list_pages", opened.slug, a.Area, len(pages))
+	s.logTool(r, "list_pages", opened.slug, a.Area, len(pages))
 
 	var b strings.Builder
 	fmt.Fprintf(&b, "%d pages, %s:\n", len(pages), opened.heading())
@@ -267,10 +313,10 @@ func (s *server) readPage(r *http.Request, raw json.RawMessage) (string, error) 
 	defer opened.close()
 	doc, err := markdown.Read(opened.areas[0], ref)
 	if err != nil {
-		s.logTool("read_page", opened.slug, ref.Area, 0)
+		s.logTool(r, "read_page", opened.slug, ref.Area, 0)
 		return "", s.toolError("read_page", err)
 	}
-	s.logTool("read_page", opened.slug, ref.Area, 1)
+	s.logTool(r, "read_page", opened.slug, ref.Area, 1)
 
 	text := fmt.Sprintf("Page %s (branch %s)\n\n%s", doc.Path, opened.slug, doc.Content)
 	if doc.Truncated {
@@ -310,7 +356,7 @@ func (s *server) searchDocs(r *http.Request, raw json.RawMessage) (string, error
 	if err != nil {
 		return "", s.toolError("search_docs", err)
 	}
-	s.logTool("search_docs", opened.slug, a.Area, len(result.Hits))
+	s.logTool(r, "search_docs", opened.slug, a.Area, len(result.Hits))
 
 	var b strings.Builder
 	fmt.Fprintf(&b, "%d hits, %s:\n", len(result.Hits), opened.heading())

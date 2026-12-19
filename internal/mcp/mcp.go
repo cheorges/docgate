@@ -55,9 +55,9 @@ type Handler struct {
 	Instructions func(r *http.Request) string
 	// Tools returns the tools the request's caller may use.
 	Tools func(r *http.Request) []Tool
-	// Challenge writes the WWW-Authenticate header of a 401; nil means sign-in is not
-	// offered, and ErrSignInRequired becomes a failed tool call.
-	Challenge func(w http.ResponseWriter)
+	// Challenge writes the WWW-Authenticate header of a 401 for the request; nil means sign-in
+	// is not offered, and ErrSignInRequired becomes a failed tool call.
+	Challenge func(w http.ResponseWriter, r *http.Request)
 }
 
 type request struct {
@@ -208,7 +208,7 @@ func (h *Handler) callTool(w http.ResponseWriter, r *http.Request, params json.R
 	}
 	text, err := tools[i].Call(r, args)
 	if errors.Is(err, ErrSignInRequired) && h.Challenge != nil {
-		h.Challenge(w)
+		h.Challenge(w, r)
 		http.Error(w, "sign-in required", http.StatusUnauthorized)
 		return nil, errChallengeWritten
 	}
