@@ -1,28 +1,7 @@
-# Markdown best practices
+# Pages and links
 
-How to build VitePress docs for docgate, so they read well in the browser and through the [MCP server](./mcp).
-`demo/site` in the repository follows these practices; the [local demo](https://github.com/cheorges/docgate#try-it-locally) serves it.
-
-## Markdown copies
-
-Add `vitepress-plugin-llms` to the configuration of both parts. Every build then writes `llms.txt` and a `.md` copy
-of each page next to the HTML, which the MCP tools read.
-
-```bash
-npm install --save-dev --save-exact vitepress-plugin-llms@1.15.0
-```
-
-```ts
-// public/.vitepress/config.mts and private/.vitepress/config.mts
-import { defineConfig } from 'vitepress';
-import llmstxt from 'vitepress-plugin-llms';
-
-export default defineConfig({
-  cleanUrls: true,
-  vite: { plugins: [llmstxt()] },
-  // ...
-});
-```
+How to write the pages, so they read well in the browser and through the [MCP server](./mcp). The
+[local demo](https://github.com/cheorges/docgate#try-it-locally) follows these practices.
 
 ## Pages
 
@@ -33,10 +12,8 @@ export default defineConfig({
   browser-only parts go into `<llm-exclude>`.
 - Private pages go into the private folder. Each part has its own pages, search index and assets.
 
-## Addresses and links
+## Links between the parts
 
-- `cleanUrls: true` gives addresses like `/main/public/guide/setup`.
-- The workflow sets `base`. Use `withBase()` for paths you write by hand, e.g. a favicon in `head`.
 - Link to the other part with a path relative to the base and `target: '_self'`:
 
   ```ts
