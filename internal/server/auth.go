@@ -106,13 +106,31 @@ func (a *auth) me(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
+	avatar := sess.Avatar
+	if avatar == "" {
+		// GitHub serves the profile picture of every account at its number, without a token.
+		avatar = fmt.Sprintf("https://avatars.githubusercontent.com/u/%d", sess.ID)
+	}
 	w.Header().Set("Content-Type", "application/json")
-	// GitHub serves the profile picture of every account at its number, without a token.
 	_ = json.NewEncoder(w).Encode(map[string]any{ // a failed write has no one left to tell
 		"id":         sess.ID,
 		"login":      sess.Login,
-		"avatar_url": fmt.Sprintf("https://avatars.githubusercontent.com/u/%d", sess.ID),
+		"avatar_url": avatar,
 	})
+}
+
+// pictureURL keeps the profile picture address GitHub reported if a page can show it as an
+// image: https, or http on the local machine, as the GitHub mock of the demo serves it. Anything
+// else gives "", and /_auth/me falls back to GitHub's address for the account number.
+func pictureURL(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" || u.User != nil {
+		return ""
+	}
+	if u.Scheme == "https" || u.Scheme == "http" && isLoopback(u.Hostname()) {
+		return u.String()
+	}
+	return ""
 }
 
 func (a *auth) servePrivate(w http.ResponseWriter, r *http.Request) {
@@ -188,6 +206,7 @@ func (a *auth) callback(w http.ResponseWriter, r *http.Request) {
 	value, err := a.signer.seal(sessionCookie, session{
 		ID:      user.ID,
 		Login:   user.Login,
+		Avatar:  pictureURL(user.AvatarURL),
 		Expires: a.now().Add(a.s.cfg.SessionTTL).Unix(),
 	})
 	if err != nil {
@@ -251,8 +270,9 @@ func writeRefused(w http.ResponseWriter, user gitHubUser, next string) {
 
 // gitHubUser is the account GitHub reports for a token.
 type gitHubUser struct {
-	ID    int64  `json:"id"`
-	Login string `json:"login"`
+	ID        int64  `json:"id"`
+	Login     string `json:"login"`
+	AvatarURL string `json:"avatar_url"`
 }
 
 // gitHubUser trades the code for a token and asks GitHub whose token it is.

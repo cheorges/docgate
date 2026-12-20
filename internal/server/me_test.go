@@ -40,6 +40,33 @@ func TestMeTellsThePageWhoIsLoggedIn(t *testing.T) {
 	}
 }
 
+func TestMeShowsThePictureGitHubReported(t *testing.T) {
+	for name, tc := range map[string]struct{ reported, want string }{
+		"github":             {"https://avatars.githubusercontent.com/u/1001?v=4", "https://avatars.githubusercontent.com/u/1001?v=4"},
+		"mock on localhost":  {"http://localhost:8081/avatars/1001", "http://localhost:8081/avatars/1001"},
+		"http elsewhere":     {"http://pictures.example.org/1001", "https://avatars.githubusercontent.com/u/1001"},
+		"script":             {"javascript:alert(1)", "https://avatars.githubusercontent.com/u/1001"},
+		"credentials in url": {"https://user:pw@pictures.example.org/1001", "https://avatars.githubusercontent.com/u/1001"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t)
+			sess := h.sessionFor(t, account{ID: alice.ID, Login: alice.Login, AvatarURL: tc.reported})
+
+			resp := h.getWith(t, "/_auth/me", sess)
+
+			var me struct {
+				AvatarURL string `json:"avatar_url"`
+			}
+			if err := json.NewDecoder(resp.Body).Decode(&me); err != nil {
+				t.Fatalf("decode: %v", err)
+			}
+			if me.AvatarURL != tc.want {
+				t.Fatalf("avatar_url = %q, want %q", me.AvatarURL, tc.want)
+			}
+		})
+	}
+}
+
 func TestMeWithoutAValidSessionIsUnauthorized(t *testing.T) {
 	h := newHarness(t, func(c *config.Config) { c.SessionTTL = time.Hour })
 	sess := h.sessionFor(t, alice)

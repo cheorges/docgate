@@ -9,6 +9,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"html/template"
 	"net/http"
 	"net/url"
@@ -60,6 +61,7 @@ func (m *Mock) Handler() http.Handler {
 	mux.HandleFunc("POST /login/oauth/authorize", m.choose)
 	mux.HandleFunc("POST /login/oauth/access_token", m.accessToken)
 	mux.HandleFunc("GET /user", m.user)
+	mux.HandleFunc("GET /avatars/{id}", m.avatar)
 	return mux
 }
 
@@ -155,7 +157,37 @@ func (m *Mock) user(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"message": "Bad credentials"})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"login": a.Login, "id": a.ID, "type": "User"})
+	// GitHub reports the address of the profile picture; the mock serves its own, so the demo
+	// shows no picture of a real GitHub account. Browser and docgate both reach the mock at the
+	// host docgate asked.
+	picture := fmt.Sprintf("http://%s/avatars/%d", r.Host, a.ID)
+	writeJSON(w, http.StatusOK, map[string]any{"login": a.Login, "id": a.ID, "type": "User", "avatar_url": picture})
+}
+
+// avatar serves the profile picture of a demo account: its first letter on a coloured disc.
+func (m *Mock) avatar(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	for i, a := range m.accounts {
+		if a.ID != id {
+			continue
+		}
+		colours := []string{"#c2410c", "#0f766e", "#7c3aed", "#b45309"}
+		letter := "?"
+		if a.Login != "" {
+			letter = strings.ToUpper(a.Login[:1])
+		}
+		w.Header().Set("Content-Type", "image/svg+xml")
+		w.Header().Set("Cache-Control", "max-age=3600")
+		fmt.Fprintf(w, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="%s"/>`+
+			`<text x="32" y="43" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="700" fill="#fff">%s</text></svg>`,
+			colours[i%len(colours)], template.HTMLEscapeString(letter))
+		return
+	}
+	http.NotFound(w, r)
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

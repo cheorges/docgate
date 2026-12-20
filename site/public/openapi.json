@@ -841,7 +841,7 @@
           "avatar_url": {
             "type": "string",
             "format": "uri",
-            "description": "Profile picture at GitHub."
+            "description": "Profile picture as GitHub reported it at the login. Sessions from before docgate kept it get GitHub's picture for the account number."
           }
         }
       }
