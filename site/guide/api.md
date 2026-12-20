@@ -1,13 +1,8 @@
----
-outline: false
-aside: false
----
-
 <script setup>
 import ApiReference from '../.vitepress/theme/ApiReference.vue';
 </script>
 
-# API reference
+# HTTP API
 
 Paths starting with `_` belong to docgate.
 

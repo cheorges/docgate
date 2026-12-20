@@ -23,7 +23,7 @@ needs a fix before it runs.
 | `LISTEN_ADDR` | no | `:8080` | Address inside the container |
 | `DATA_DIR` | no | `/data` | Where the docs are kept |
 | `MCP_CLIENTS` | no | Claude Code's client address | MCP clients that may sign in to read the private part, as the https addresses they identify with, comma separated. See [MCP](./mcp#sign-in-for-the-private-part) |
-| `GITHUB_URL`, `GITHUB_API_URL` | no | `https://github.com`, `https://api.github.com` | GitHub's login and API. Other addresses work when `PUBLIC_URL` is a `localhost` address, e.g. for the [local demo](./demo) |
+| `GITHUB_URL`, `GITHUB_API_URL` | no | `https://github.com`, `https://api.github.com` | GitHub's login and API. Other addresses work when `PUBLIC_URL` is a `localhost` address, e.g. for the [local demo](https://github.com/cheorges/docgate#try-it-locally) |
 
 Sizes are in bytes.
 
@@ -41,7 +41,7 @@ Sizes are in bytes.
 | `/_info` | version, commit, build date and MCP address, links to the code and this guide |
 | `/_mcp` | the docs for AI tools, see [MCP](./mcp) |
 
-Paths starting with `_` belong to docgate; slugs start with a letter or a digit. Every endpoint with its answers: [API reference](./api).
+Paths starting with `_` belong to docgate; slugs start with a letter or a digit. Every endpoint with its answers: [HTTP API](./api).
 
 ## Logs
 
