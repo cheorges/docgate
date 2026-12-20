@@ -11,7 +11,7 @@ docgate serves the docs to AI tools such as Claude Code over the [Model Context 
 | `list_branches` | Lists the branches with docs, after [sign-in](#sign-in-for-the-private-part) |
 
 The tools take a `branch` and an `area` (`public`, `private` or `all`); the defaults are the default branch and the
-public part. They read the Markdown copies of the pages, see [Markdown best practices](./markdown).
+public part. They read the Markdown copies of the pages, see [Project setup](./project-setup).
 
 ## Install the Claude Code plugin
 
