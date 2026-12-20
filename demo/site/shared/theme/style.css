@@ -122,6 +122,8 @@
   left: 0;
   height: 3px;
   background: #d93a2b;
+  /* Behind the menus that open from the nav bar, which would otherwise sit under the line. */
+  z-index: -1;
 }
 
 .docgate-private .VPNavBarTitle .title {
