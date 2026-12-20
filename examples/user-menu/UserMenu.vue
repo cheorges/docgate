@@ -12,6 +12,13 @@ interface User {
 }
 
 const user = ref<User | null>(null);
+
+// Asks GitHub for the picture in the size shown. The address may carry a query already (?v=4).
+function sized(src: string, px: number): string {
+  const url = new URL(src);
+  url.searchParams.set('s', String(px));
+  return url.toString();
+}
 const open = ref(false);
 const root = ref<HTMLElement | null>(null);
 const trigger = ref<HTMLButtonElement | null>(null);
@@ -55,11 +62,11 @@ onBeforeUnmount(() => {
       :aria-label="`Account ${user.login}`"
       @click="open = !open"
     >
-      <img :src="`${user.avatar_url}?s=64`" alt="" width="28" height="28" />
+      <img :src="sized(user.avatar_url, 64)" alt="" width="28" height="28" />
     </button>
     <div v-if="open" class="panel" role="menu">
       <div class="who">
-        <img :src="`${user.avatar_url}?s=96`" alt="" width="40" height="40" />
+        <img :src="sized(user.avatar_url, 96)" alt="" width="40" height="40" />
         <span class="login">{{ user.login }}</span>
       </div>
       <a class="logout" href="/_auth/logout" target="_self" role="menuitem">Log out</a>

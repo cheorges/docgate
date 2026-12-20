@@ -82,9 +82,10 @@
   background-color: var(--docgate-ink);
 }
 
-/* Menus that open from the nav bar (language, overflow) sit on their own light or dark panel:
+/* Menus that open from the nav bar (language, overflow, user menu) sit on their own light or dark panel:
    they take the page's colours again, not the ink bar's. */
-.docgate-private .VPNavBar .VPMenu {
+.docgate-private .VPNavBar .VPMenu,
+.docgate-private .VPNavBar .user-menu .panel {
   --vp-c-text-1: #3c3c43;
   --vp-c-text-2: #67676c;
   --vp-c-bg-alt: #f1ebdf;
@@ -97,7 +98,8 @@
   --vp-input-border-color: #d6cbb7;
 }
 
-.dark.docgate-private .VPNavBar .VPMenu {
+.dark.docgate-private .VPNavBar .VPMenu,
+.dark.docgate-private .VPNavBar .user-menu .panel {
   --vp-c-text-1: #dfdfd6;
   --vp-c-text-2: #98989f;
   --vp-c-bg-alt: #161411;
