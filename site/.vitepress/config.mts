@@ -26,7 +26,7 @@ export default defineConfig({
         ],
       },
       { text: 'AI integration', link: '/guide/mcp' },
-      { text: 'Writing docs', link: '/guide/markdown' },
+      { text: 'Writing docs', link: '/guide/project-setup' },
       { text: 'Reference', link: '/guide/api' },
     ],
     sidebar: [
@@ -39,7 +39,14 @@ export default defineConfig({
         ],
       },
       { text: 'AI integration', items: [{ text: 'MCP server', link: '/guide/mcp' }] },
-      { text: 'Writing docs', items: [{ text: 'Markdown best practices', link: '/guide/markdown' }] },
+      {
+        text: 'Writing docs',
+        items: [
+          { text: 'Project setup', link: '/guide/project-setup' },
+          { text: 'Pages and links', link: '/guide/markdown' },
+          { text: 'User menu', link: '/guide/user-menu' },
+        ],
+      },
       { text: 'Reference', items: [{ text: 'HTTP API', link: '/guide/api' }] },
     ],
     socialLinks: [

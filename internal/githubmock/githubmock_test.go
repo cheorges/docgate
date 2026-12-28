@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -133,13 +134,26 @@ func TestSignInAsTheChosenAccount(t *testing.T) {
 			t.Fatal(err)
 		}
 		var u struct {
-			ID    int64
-			Login string
+			ID        int64
+			Login     string
+			AvatarURL string `json:"avatar_url"`
 		}
 		json.NewDecoder(resp.Body).Decode(&u)
 		resp.Body.Close()
 		if u.Login != tt.login || u.ID == 0 {
 			t.Errorf("GET /user = %+v, want %s", u, tt.login)
+		}
+		if want := fmt.Sprintf("%s/avatars/%d", srv.URL, u.ID); u.AvatarURL != want {
+			t.Errorf("avatar_url = %q, want the mock's own picture %q", u.AvatarURL, want)
+		}
+		pic, err := client.Get(u.AvatarURL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := io.ReadAll(pic.Body)
+		pic.Body.Close()
+		if pic.StatusCode != http.StatusOK || pic.Header.Get("Content-Type") != "image/svg+xml" || !strings.Contains(string(body), "<svg") {
+			t.Errorf("picture of %s: %d %q", tt.login, pic.StatusCode, pic.Header.Get("Content-Type"))
 		}
 	}
 }

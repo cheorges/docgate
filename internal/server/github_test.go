@@ -17,8 +17,9 @@ import (
 
 // account is a GitHub account as GET /user reports it.
 type account struct {
-	ID    int64  `json:"id"`
-	Login string `json:"login"`
+	ID        int64  `json:"id"`
+	Login     string `json:"login"`
+	AvatarURL string `json:"avatar_url,omitempty"`
 }
 
 // grant is what GitHub remembers about a code it handed out.
@@ -129,7 +130,11 @@ func (g *fakeGitHub) user(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"message": "Bad credentials"})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"login": a.Login, "id": a.ID, "type": "User"})
+	u := map[string]any{"login": a.Login, "id": a.ID, "type": "User"}
+	if a.AvatarURL != "" {
+		u["avatar_url"] = a.AvatarURL
+	}
+	writeJSON(w, http.StatusOK, u)
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

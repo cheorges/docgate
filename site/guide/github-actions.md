@@ -21,7 +21,7 @@ docs/
 ```
 
 The workflow sets `base` for each part. For the build settings that suit docgate, see
-[Markdown best practices](./markdown).
+[Project setup](./project-setup).
 
 ## 1. Add the address and the token
 

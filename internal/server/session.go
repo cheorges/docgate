@@ -20,10 +20,12 @@ const (
 
 var errBadCookie = errors.New("cookie is invalid or expired")
 
-// session is what the session cookie carries: who logged in and until when.
+// session is what the session cookie carries: who logged in and until when. Avatar is the
+// profile picture GitHub reported at the login; cookies from before docgate kept it lack it.
 type session struct {
 	ID      int64  `json:"id"`
 	Login   string `json:"login"`
+	Avatar  string `json:"avatar,omitempty"`
 	Expires int64  `json:"exp"`
 }
 
